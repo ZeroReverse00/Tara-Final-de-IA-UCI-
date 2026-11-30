@@ -1,0 +1,4 @@
+modelo,accuracy_media,accuracy_desv,f1_media,f1_desv,precision_media,precision_desv,recall_media,recall_desv,roc_auc_media,roc_auc_desv
+Regresión Logística,0.6667,0.4714,0.3333,0.4714,0.3333,0.4714,0.3333,0.4714,,
+Random Forest,0.5833,0.493,0.25,0.433,0.25,0.433,0.25,0.433,,
+SVM (RBF),0.6667,0.4714,0.3333,0.4714,0.3333,0.4714,0.3333,0.4714,,

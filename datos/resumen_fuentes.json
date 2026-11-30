@@ -1,0 +1,21 @@
+{
+  "archivo": "C:\\Users\\Papito\\Documents\\UCI\\Inteligencia Artificial (IA)\\Tarea Final\\TC_Grupo401_Acosta_ElectricidadCuba\\datos\\electricidad_cuba_onei2023.csv",
+  "filas": 16,
+  "columnas": 29,
+  "umbral_mediana_presion": 0.822,
+  "clase_alta": 8,
+  "clase_baja": 8,
+  "balance_nacional_2023": {
+    "generacion_bruta_2023_gwh": 15331.1,
+    "importacion_2023_gwh": 4493.8334,
+    "consumo_2023_gwh": 16051.3266,
+    "perdidas_2023_gwh": 3716.5012,
+    "perdidas_distribucion_2023_gwh": 3080.584
+  },
+  "totales_oficiales": {
+    "consumo_total_gwh": 14650.0,
+    "generacion_grupos_2023_gwh": 2743.8,
+    "grupos_2023": 1356,
+    "mw_instalados_2023": 2480.4
+  }
+}
