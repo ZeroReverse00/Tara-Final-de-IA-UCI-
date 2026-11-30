@@ -276,14 +276,6 @@ historia.append(P(
     "aprendizaje automático, lógica difusa, reglas de producción, algoritmo "
     "genético, priorización territorial, exactitud insuficiente.", RESUMEN_ESTILO
 ))
-historia.append(P(
-    "<b>Nota de alcance:</b> la etiqueta es un proxy didáctico y el plan es "
-    "indicativo. Ni uno ni otro sustituyen los estudios de red ni la planificación "
-    "oficial de la Unión Eléctrica. No se emplearon datos cubanos inventados ni "
-    "sintéticos. La potencia instalada se interpreta como MW aunque la fuente "
-    "rotule la columna como «Gigawatt».",
-    AVISO
-))
 historia.append(PageBreak())
 
 # ===========================================================================
