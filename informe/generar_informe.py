@@ -22,7 +22,6 @@ from reportlab.lib.units import cm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (
-    HRFlowable,
     Image,
     PageBreak,
     Paragraph,
@@ -55,7 +54,6 @@ RESUMEN = R["resumen_cubano"]
 AZUL = colors.HexColor("#1E3A8A")
 AZUL_CLARO = colors.HexColor("#EFF6FF")
 GRIS = colors.HexColor("#475569")
-ROJO = colors.HexColor("#991B1B")
 LINEA = colors.HexColor("#CBD5E1")
 
 
@@ -95,10 +93,6 @@ CUERPO = ParagraphStyle(
 RESUMEN_ESTILO = ParagraphStyle(
     "resumen", parent=CUERPO, fontSize=9.2, leading=13, leftIndent=10,
     rightIndent=10,
-)
-AVISO = ParagraphStyle(
-    "aviso", parent=CUERPO, fontSize=9, leading=12.5, leftIndent=10,
-    rightIndent=10, textColor=ROJO,
 )
 CELDA = ParagraphStyle("celda", fontName="Helvetica", fontSize=7.8, leading=10)
 CELDA_CAB = ParagraphStyle(
@@ -317,12 +311,19 @@ historia.append(P(
     "insuficiencia de la exactitud."
 ))
 historia.append(P(
-    "El informe se organiza así: la sección 2 describe los datos oficiales y su "
-    "unidad de análisis; la sección 3 presenta la arquitectura; las secciones "
+    "El desarrollo comienza en la sección 2, que describe los datos oficiales y "
+    "su unidad de análisis; la sección 3 presenta la arquitectura; las secciones "
     "4, 5 y 6 detallan los tres módulos; la sección 7 integra resultados y "
     "responde a la pregunta de reflexión; la sección 8 trata ética y límites; y "
     "la sección 9 cierra con conclusiones y trabajo futuro."
 ))
+
+historia.append(PageBreak())
+
+# ===========================================================================
+# DESARROLLO
+# ===========================================================================
+historia.append(P("Desarrollo", H1))
 
 # ===========================================================================
 # 2. DATOS
@@ -652,6 +653,8 @@ historia.append(P(
     "responsabilidad del autor."
 ))
 
+historia.append(PageBreak())
+
 # ===========================================================================
 # 9. CONCLUSIONES
 # ===========================================================================
@@ -677,9 +680,8 @@ historia.append(P(
     "costes reales de las medidas y restricciones de ejecución por año; y (6) "
     "publicar el repositorio con su URL definitiva y una licencia de datos clara."
 ))
-historia.append(Spacer(1, 0.15 * cm))
-historia.append(HRFlowable(width="100%", thickness=0.7, color=AZUL))
-historia.append(P("Referencias", H2))
+historia.append(PageBreak())
+historia.append(P("Referencias bibliográficas", H2))
 referencias = [
     "ONEI. Electricidad en Cuba. Indicadores Seleccionados. Enero - Diciembre 2023 "
     "(edición 2024). http://onei.gob.cu/electricidad-en-cuba-indicadores-seleccionados-enero-diciembre-2023-0",
