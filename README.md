@@ -5,7 +5,7 @@
 
 Trabajo de Curso de *Inteligencia Artificial y Aprendizaje Automático*.
 
-> **Repositorio público:** `[PEGAR AQUI LA URL PUBLICA DE GITHUB/GITLAB ANTES DE LA ENTREGA]`
+> **Repositorio público:** https://github.com/ZeroReverse00/Tara-Final-de-IA-UCI-
 
 ---
 

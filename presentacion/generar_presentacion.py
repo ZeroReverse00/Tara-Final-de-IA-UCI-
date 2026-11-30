@@ -508,7 +508,7 @@ texto(s, 1.0, 3.4, 11.3, 0.5, "Gracias por su atención",
       tam=22, color=AZUL_CLARO, alineacion=PP_ALIGN.CENTER)
 texto(s, 1.0, 4.9, 11.3, 1.3,
       "Código, informe y resultados: TC_Grupo401_Acosta_ElectricidadCuba\n"
-      "URL pública del repositorio: ver primera página del informe\n"
+      "URL pública: https://github.com/ZeroReverse00/Tara-Final-de-IA-UCI-\n"
       "Ernesto Acosta Newhall · Grupo 401 · UCI, La Habana",
       tam=15, color=BLANCO, alineacion=PP_ALIGN.CENTER)
 notas(s, "0:30 de margen para preguntas. Si preguntan por datos municipales, "

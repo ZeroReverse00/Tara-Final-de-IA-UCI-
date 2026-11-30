@@ -184,7 +184,7 @@ historia.append(tabla([
 
 historia.append(Spacer(1, 0.2 * cm))
 historia.append(tabla([[
-    P("<b>URL pública del repositorio:</b> [PEGAR AQUI LA URL PUBLICA DE GITHUB/GITLAB ANTES DE LA ENTREGA]", CELDA)
+    P("<b>URL pública del repositorio:</b> https://github.com/ZeroReverse00/Tara-Final-de-IA-UCI-", CELDA)
 ]], [16.4], cabecera=False))
 
 historia.append(Spacer(1, 0.25 * cm))
