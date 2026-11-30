@@ -19,6 +19,8 @@ from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import cm
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (
     HRFlowable,
     Image,
@@ -55,6 +57,19 @@ AZUL_CLARO = colors.HexColor("#EFF6FF")
 GRIS = colors.HexColor("#475569")
 ROJO = colors.HexColor("#991B1B")
 LINEA = colors.HexColor("#CBD5E1")
+
+
+def _fuentes_portada() -> tuple[str, str]:
+    """Usa Arial si está disponible; si no, Helvetica (idéntico en esencia)."""
+    try:
+        pdfmetrics.registerFont(TTFont("Arial", r"C:\Windows\Fonts\arial.ttf"))
+        pdfmetrics.registerFont(TTFont("Arial-Bold", r"C:\Windows\Fonts\arialbd.ttf"))
+        return "Arial", "Arial-Bold"
+    except Exception:
+        return "Helvetica", "Helvetica-Bold"
+
+
+FUENTE, FUENTE_NEGRITA = _fuentes_portada()
 
 hoja = getSampleStyleSheet()
 TITULO = ParagraphStyle(
@@ -97,6 +112,32 @@ PIECELL = ParagraphStyle(
 REF = ParagraphStyle(
     "ref", fontName="Helvetica", fontSize=8.4, leading=11.5,
     leftIndent=12, firstLineIndent=-12, spaceAfter=4,
+)
+
+# Portada inspirada en la plantilla oficial de trabajos extraclase (UCI/CITEC).
+PORTADA_UNI = ParagraphStyle(
+    "portada_uni", fontName=FUENTE_NEGRITA, fontSize=16, leading=20,
+    alignment=TA_CENTER, textColor=colors.black,
+)
+PORTADA_TITULO = ParagraphStyle(
+    "portada_titulo", fontName=FUENTE, fontSize=18, leading=23,
+    alignment=TA_CENTER, textColor=colors.black,
+)
+PORTADA_MATERIA = ParagraphStyle(
+    "portada_materia", fontName=FUENTE_NEGRITA, fontSize=18, leading=23,
+    alignment=TA_CENTER, textColor=colors.black,
+)
+PORTADA_NORMAL = ParagraphStyle(
+    "portada_normal", fontName=FUENTE, fontSize=18, leading=23,
+    alignment=TA_CENTER, textColor=colors.black,
+)
+PORTADA_PIE = ParagraphStyle(
+    "portada_pie", fontName=FUENTE_NEGRITA, fontSize=12, leading=16,
+    alignment=TA_CENTER, textColor=colors.black,
+)
+PORTADA_URL = ParagraphStyle(
+    "portada_url", fontName=FUENTE, fontSize=9.5, leading=13,
+    alignment=TA_CENTER, textColor=GRIS,
 )
 
 
@@ -163,31 +204,47 @@ def pie(canvas, documento):
     canvas.restoreState()
 
 
+def pie_portada(canvas, documento):
+    """La portada no lleva encabezado, igual que la plantilla de la UCI."""
+    canvas.saveState()
+    canvas.restoreState()
+
+
 historia: list = []
 
 # ===========================================================================
-# PORTADA Y RESUMEN
+# PORTADA (ESTILO VISUAL DE LA PLANTILLA UCI/CITEC) Y RESUMEN
 # ===========================================================================
+logo = Image(str(RAIZ / "informe" / "logo_uci.jpg"), width=153, height=99)
+logo.hAlign = "CENTER"
+historia.append(Spacer(1, 0.10 * cm))
+historia.append(logo)
+historia.append(Spacer(1, 0.12 * cm))
+historia.append(P("UNIVERSIDAD DE LAS CIENCIAS INFORMÁTICAS", PORTADA_UNI))
+historia.append(P("FACULTAD CITEC", PORTADA_UNI))
+historia.append(Spacer(1, 0.40 * cm))
+historia.append(P(f"Título: {CONTEXTO['titulo']}", PORTADA_TITULO))
+historia.append(Spacer(1, 0.40 * cm))
+historia.append(P(
+    "Trabajo de Curso de Inteligencia Artificial y Aprendizaje Automático",
+    PORTADA_MATERIA,
+))
+historia.append(Spacer(1, 0.22 * cm))
+historia.append(P("Autor: Ernesto Acosta Newhall, 401", PORTADA_NORMAL))
+historia.append(Spacer(1, 0.30 * cm))
+historia.append(P("Curso: 2026-2027", PORTADA_NORMAL))
+historia.append(Spacer(1, 0.85 * cm))
+historia.append(P("La Habana, 30 de noviembre de 2026", PORTADA_PIE))
+historia.append(P("«Año del Centenario del Comandante en Jefe Fidel Castro Ruz»", PORTADA_PIE))
 historia.append(Spacer(1, 0.25 * cm))
-historia.append(P(CONTEXTO["titulo"], TITULO))
-historia.append(P("Informe técnico · Trabajo de Curso extra", SUBTITULO))
-historia.append(HRFlowable(width="100%", thickness=1, color=AZUL))
-historia.append(Spacer(1, 0.2 * cm))
+historia.append(P(
+    "URL pública del repositorio: https://github.com/ZeroReverse00/Tara-Final-de-IA-UCI-",
+    PORTADA_URL,
+))
 
-historia.append(tabla([
-    ["Autor", "Ernesto Acosta Newhall"],
-    ["Grupo / Curso", "401 / 2026-2027"],
-    ["Institución", "Universidad de Ciencias Informáticas (UCI), La Habana, Cuba"],
-    ["Asignatura", "Inteligencia Artificial y Aprendizaje Automático"],
-    ["Fecha", "30 de noviembre de 2026"],
-], [3.2, 13.2], cabecera=False))
+historia.append(PageBreak())
 
-historia.append(Spacer(1, 0.2 * cm))
-historia.append(tabla([[
-    P("<b>URL pública del repositorio:</b> https://github.com/ZeroReverse00/Tara-Final-de-IA-UCI-", CELDA)
-]], [16.4], cabecera=False))
-
-historia.append(Spacer(1, 0.25 * cm))
+historia.append(Spacer(1, 0.15 * cm))
 historia.append(P("<b>Resumen</b>", H2))
 historia.append(P(
     "Se diseñó e implementó un sistema de apoyo a la decisión para priorizar "
@@ -649,5 +706,5 @@ doc = SimpleDocTemplate(
     topMargin=1.9 * cm, bottomMargin=1.7 * cm,
     title=CONTEXTO["titulo"], author="Ernesto Acosta Newhall",
 )
-doc.build(historia, onFirstPage=pie, onLaterPages=pie)
+doc.build(historia, onFirstPage=pie_portada, onLaterPages=pie)
 print(f"Informe generado: {SALIDA}")
