@@ -80,11 +80,11 @@ SUBTITULO = ParagraphStyle(
 )
 H1 = ParagraphStyle(
     "h1", fontName="Helvetica-Bold", fontSize=13, leading=16,
-    textColor=AZUL, spaceBefore=13, spaceAfter=6,
+    textColor=colors.black, spaceBefore=13, spaceAfter=6,
 )
 H2 = ParagraphStyle(
     "h2", fontName="Helvetica-Bold", fontSize=10.8, leading=14,
-    textColor=colors.HexColor("#0F172A"), spaceBefore=9, spaceAfter=4,
+    textColor=colors.black, spaceBefore=9, spaceAfter=4,
 )
 CUERPO = ParagraphStyle(
     "cuerpo", fontName="Helvetica", fontSize=9.4, leading=13.4,
@@ -275,7 +275,7 @@ historia.append(PageBreak())
 # ===========================================================================
 # 1. INTRODUCCIÓN
 # ===========================================================================
-historia.append(P("1. Introducción", H1))
+historia.append(P("Introducción", H1))
 historia.append(P(
     "El sistema eléctrico cubano enfrenta una brecha entre generación, consumo e "
     "importación. Según la hoja BALANCE de la fuente oficial consultada, en 2023 "
@@ -311,11 +311,10 @@ historia.append(P(
     "insuficiencia de la exactitud."
 ))
 historia.append(P(
-    "El desarrollo comienza en la sección 2, que describe los datos oficiales y "
-    "su unidad de análisis; la sección 3 presenta la arquitectura; las secciones "
-    "4, 5 y 6 detallan los tres módulos; la sección 7 integra resultados y "
-    "responde a la pregunta de reflexión; la sección 8 trata ética y límites; y "
-    "la sección 9 cierra con conclusiones y trabajo futuro."
+    "El desarrollo comienza con los datos oficiales y su unidad de análisis, "
+    "continúa con la arquitectura y los tres módulos, integra resultados y "
+    "responde a la pregunta de reflexión, trata ética y límites, y cierra con "
+    "las conclusiones y el trabajo futuro."
 ))
 
 historia.append(PageBreak())
@@ -328,7 +327,7 @@ historia.append(P("Desarrollo", H1))
 # ===========================================================================
 # 2. DATOS
 # ===========================================================================
-historia.append(P("2. Datos oficiales y unidad de análisis", H1))
+historia.append(P("Datos oficiales y unidad de análisis", H1))
 historia.append(P(
     "Se utilizaron las hojas DESTINO, DCFPP, GGEPP, ENUMGE, PTIG y BALANCE de "
     "la publicación ONEI «Electricidad en Cuba. Indicadores Seleccionados. Enero "
@@ -350,7 +349,7 @@ historia.append(P(
     f"duplicadas ({DESC['filas_duplicadas']}); la clase alta del proxy tiene "
     f"{DESC['clase_alta']} territorios y la baja {DESC['clase_baja']}."
 ))
-historia.append(P("2.1 Etiqueta derivada y prevención de fuga", H2))
+historia.append(P("Etiqueta derivada y prevención de fuga", H2))
 historia.append(P(
     "No existe en las fuentes una variable oficial que diga «alta presión "
     "eléctrica». Por ello se construyó un índice didáctico que combina, con "
@@ -385,7 +384,7 @@ historia.append(P(
 # ===========================================================================
 # 3. ARQUITECTURA
 # ===========================================================================
-historia.append(P("3. Arquitectura integrada", H1))
+historia.append(P("Arquitectura integrada", H1))
 historia.append(P(
     "El flujo parte del CSV derivado de ONEI. El Módulo 1 genera probabilidades "
     "fuera de pliegue para seleccionar modelo y un modelo reajustado con los 16 "
@@ -402,8 +401,8 @@ historia.append(P("Figura 2. Arquitectura del sistema de priorización de invers
 # ===========================================================================
 # 4. MÓDULO 1
 # ===========================================================================
-historia.append(P("4. Módulo 1: aprendizaje automático", H1))
-historia.append(P("4.1 Preprocesamiento y validación", H2))
+historia.append(P("Módulo 1: aprendizaje automático", H1))
+historia.append(P("Preprocesamiento y validación", H2))
 historia.append(P(
     "Se empleó un <font face='Courier'>ColumnTransformer</font> con imputación "
     "por mediana, winsorización a los cuantiles 2 % y 98 % y estandarización. "
@@ -447,7 +446,7 @@ historia.append(P(
 historia.append(figura("roc", 12.4))
 historia.append(P("Figura 3. Curvas ROC con probabilidades fuera de pliegue.", PIECELL))
 
-historia.append(P("4.2 Evaluación en el conjunto de prueba", H2))
+historia.append(P("Evaluación en el conjunto de prueba", H2))
 historia.append(P(
     f"El modelo seleccionado alcanzó exactitud = {fmt(ML['accuracy'])}, "
     f"F1 = {fmt(ML['f1'])}, precisión = {fmt(ML['precision'])}, "
@@ -461,7 +460,7 @@ historia.append(P(
 # ===========================================================================
 # 5. MÓDULO 2
 # ===========================================================================
-historia.append(P("5. Módulo 2: reglas de producción e incertidumbre difusa", H1))
+historia.append(P("Módulo 2: reglas de producción e incertidumbre difusa", H1))
 historia.append(P(
     "Los conceptos «dependencia alta de grupos electrógenos», «demanda "
     "residencial elevada» y «baja modernización» no son binarios. Se "
@@ -490,7 +489,7 @@ historia.append(P("Tabla 2. Base de reglas de priorización eléctrica (diseño 
 historia.append(figura("membresias", 12.6))
 historia.append(P("Figura 4. Ejemplos de funciones de pertenencia difusa del Módulo 2.", PIECELL))
 
-historia.append(P("5.1 Política de seguridad y trazabilidad", H2))
+historia.append(P("Política de seguridad y trazabilidad", H2))
 historia.append(P(
     "La prioridad final combina 70 % del núcleo difuso y 30 % de la probabilidad "
     "del modelo, y se clasifica en CRITICA, ALTA, MEDIA o BAJA. Una regla de "
@@ -501,7 +500,7 @@ historia.append(P(
     "predicción. Cada decisión conserva las reglas disparadas, lo que permite "
     "explicar el plan ante un decisor."
 ))
-historia.append(P("5.2 Resultados del módulo sobre la prueba", H2))
+historia.append(P("Resultados del módulo sobre la prueba", H2))
 historia.append(P(
     f"El sistema integrado alcanzó exactitud = {fmt(EXP['accuracy'])}, "
     f"F1 = {fmt(EXP['f1'])}, precisión = {fmt(EXP['precision'])} y "
@@ -520,7 +519,7 @@ historia.append(P("Figura 5. Matrices de confusión del modelo y del sistema int
 # ===========================================================================
 # 6. MÓDULO 3
 # ===========================================================================
-historia.append(P("6. Módulo 3: optimización evolutiva del presupuesto", H1))
+historia.append(P("Módulo 3: optimización evolutiva del presupuesto", H1))
 historia.append(P(
     "El cromosoma es un vector de 16 genes enteros; cada gen representa unidades "
     "de inversión en múltiplos de 50 unidades convencionales. La reparación de "
@@ -561,7 +560,7 @@ historia.append(P("Figura 7. Reparto del presupuesto: algoritmo genético frente
 # ===========================================================================
 # 7. RESULTADOS INTEGRADOS Y REFLEXIÓN
 # ===========================================================================
-historia.append(P("7. Integración, resultados y reflexión", H1))
+historia.append(P("Integración, resultados y reflexión", H1))
 historia.append(P(
     "La tabla 4 reúne las tres configuraciones evaluadas en el conjunto de "
     "prueba. El acoplamiento es real: la probabilidad del Módulo 1 alimenta las "
@@ -578,7 +577,7 @@ historia.append(P(
     "etiqueta proxy en la sección 5.2.", PIECELL
 ))
 
-historia.append(P("7.1 Plan indicativo de inversión eléctrica", H2))
+historia.append(P("Plan indicativo de inversión eléctrica", H2))
 historia.append(P(
     f"El plan calculó {RESUMEN['n_criticidad_alta']} de "
     f"{RESUMEN['territorios']} territorios en categoría CRITICA o ALTA, con "
@@ -604,7 +603,7 @@ historia.append(P(
 historia.append(figura("prioridades", 14.4))
 historia.append(P("Figura 8. Prioridad integrada por territorio y categoría de decisión.", PIECELL))
 
-historia.append(P("7.2 ¿Por qué no basta la exactitud?", H2))
+historia.append(P("¿Por qué no basta la exactitud?", H2))
 historia.append(P(
     "<b>Respuesta explícita.</b> La exactitud es insuficiente en este problema "
     "por cinco razones. Primero, la muestra es pequeña y la clase está "
@@ -627,7 +626,7 @@ historia.append(P(
 # ===========================================================================
 # 8. ÉTICA Y LIMITACIONES
 # ===========================================================================
-historia.append(P("8. Ética, límites y declaración de IA generativa", H1))
+historia.append(P("Ética, límites y declaración de IA generativa", H1))
 historia.append(P(
     "El trabajo respeta la procedencia de los datos: todas las cifras cubanas "
     "son oficiales y se citan sus hojas. No se generaron territorios ni valores "
@@ -658,7 +657,7 @@ historia.append(PageBreak())
 # ===========================================================================
 # 9. CONCLUSIONES
 # ===========================================================================
-historia.append(P("9. Conclusiones y trabajo futuro", H1))
+historia.append(P("Conclusiones y trabajo futuro", H1))
 historia.append(P(
     "Se cumplió el objetivo de integrar los tres módulos en un sistema cubano "
     "coherente: datos oficiales de ONEI, clasificación con validación "
