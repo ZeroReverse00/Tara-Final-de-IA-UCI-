@@ -199,7 +199,7 @@ def pie(canvas, documento):
     canvas.line(2.2 * cm, A4[1] - 1.45 * cm, A4[0] - 2.2 * cm, A4[1] - 1.45 * cm)
     canvas.line(2.2 * cm, 1.32 * cm, A4[0] - 2.2 * cm, 1.32 * cm)
     canvas.drawString(2.2 * cm, 0.98 * cm,
-                      "UCI - Inteligencia Artificial y Aprendizaje Automático - 2026-2027")
+                      "UCI - Inteligencia Artificial - 2026-2027")
     canvas.drawRightString(A4[0] - 2.2 * cm, 0.98 * cm, f"Página {documento.page}")
     canvas.restoreState()
 
@@ -226,7 +226,7 @@ historia.append(Spacer(1, 0.40 * cm))
 historia.append(P(f"Título: {CONTEXTO['titulo']}", PORTADA_TITULO))
 historia.append(Spacer(1, 0.40 * cm))
 historia.append(P(
-    "Trabajo de Curso de Inteligencia Artificial y Aprendizaje Automático",
+    "Trabajo de Curso de Inteligencia Artificial",
     PORTADA_MATERIA,
 ))
 historia.append(Spacer(1, 0.22 * cm))

@@ -3,7 +3,7 @@
 **Autor:** Ernesto Acosta Newhall · **Grupo:** 401 · **Curso:** 2026-2027  
 **Universidad de Ciencias Informáticas (UCI)** — La Habana, Cuba
 
-Trabajo de Curso de *Inteligencia Artificial y Aprendizaje Automático*.
+Trabajo de Curso de *Inteligencia Artificial*.
 
 > **Repositorio público:** https://github.com/ZeroReverse00/Tara-Final-de-IA-UCI-
 
