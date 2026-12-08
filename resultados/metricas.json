@@ -41,7 +41,7 @@
       ]
     },
     "declaracion_ia": "Se empleó un asistente de IA generativa (OpenCode) como apoyo en la depuración del código, la extracción de tablas, la generación de figuras y sugerencias de redacción. El estudiante revisó, validó y asumió la responsabilidad técnica total del contenido. Las cifras provienen de ONEI; la etiqueta y las reglas son construcciones didácticas declaradas, no dictámenes oficiales.",
-    "tiempo_ejecucion_seg": 14.89
+    "tiempo_ejecucion_seg": 11.23
   },
   "descripcion_dataset": {
     "fuente": "ONEI, 'Electricidad en Cuba. Indicadores Seleccionados. Enero - Diciembre 2023' (edición 2024), hojas DESTINO, DCFPP, GGEPP, ENUMGE, PTIG y BALANCE; población del Censo de Población y Viviendas 2012.",
@@ -210,18 +210,30 @@
       "fpr": [
         0.0,
         0.0,
+        0.16667,
+        0.33333,
+        0.33333,
+        0.33333,
         0.33333,
         0.33333,
         0.5,
         0.5,
+        0.66667,
+        0.83333,
         1.0
       ],
       "tpr": [
         0.0,
         0.16667,
         0.16667,
+        0.16667,
+        0.33333,
+        0.5,
+        0.66667,
         0.83333,
         0.83333,
+        1.0,
+        1.0,
         1.0,
         1.0
       ],
@@ -234,8 +246,13 @@
         0.0,
         0.16667,
         0.16667,
+        0.16667,
+        0.16667,
         0.33333,
         0.33333,
+        0.5,
+        0.66667,
+        0.83333,
         1.0
       ],
       "tpr": [
@@ -243,8 +260,13 @@
         0.16667,
         0.33333,
         0.33333,
+        0.5,
+        0.66667,
         0.83333,
         0.83333,
+        1.0,
+        1.0,
+        1.0,
         1.0,
         1.0
       ],
@@ -254,6 +276,15 @@
       "fpr": [
         0.0,
         0.0,
+        0.16667,
+        0.33333,
+        0.5,
+        0.66667,
+        0.83333,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
         1.0,
         1.0
       ],
@@ -261,6 +292,15 @@
         0.0,
         0.16667,
         0.16667,
+        0.16667,
+        0.16667,
+        0.16667,
+        0.16667,
+        0.16667,
+        0.33333,
+        0.5,
+        0.66667,
+        0.83333,
         1.0
       ],
       "auc": 0.1667
@@ -315,11 +355,13 @@
         0.0,
         0.0,
         0.0,
+        0.5,
         1.0
       ],
       "tpr": [
         0.0,
         0.5,
+        1.0,
         1.0,
         1.0
       ]

@@ -128,7 +128,10 @@ def curvas_roc_validacion(X: pd.DataFrame, y: pd.Series) -> dict:
         probabilidades = cross_val_predict(
             pipeline, X, y, cv=LeaveOneOut(), method="predict_proba", n_jobs=1
         )[:, 1]
-        fpr, tpr, _ = roc_curve(y, probabilidades)
+        # drop_intermediate=False conserva un escalón por territorio: con 12
+        # muestras, eliminar los puntos colineales ocultaba la naturaleza
+        # discreta de la curva y hacía parecer que se usaban menos casos.
+        fpr, tpr, _ = roc_curve(y, probabilidades, drop_intermediate=False)
         curvas[nombre] = {
             "fpr": [round(float(v), 5) for v in fpr],
             "tpr": [round(float(v), 5) for v in tpr],
@@ -159,7 +162,9 @@ def evaluar_modelo(
     """Evalúa en el conjunto de prueba y devuelve métricas serializables."""
     predicciones = pipeline.predict(X_prueba)
     probabilidades = pipeline.predict_proba(X_prueba)[:, 1]
-    fpr, tpr, _ = roc_curve(y_prueba, probabilidades)
+    fpr, tpr, _ = roc_curve(
+        y_prueba, probabilidades, drop_intermediate=False
+    )
     return {
         "accuracy": round(float(accuracy_score(y_prueba, predicciones)), 4),
         "f1": round(float(f1_score(y_prueba, predicciones, zero_division=0)), 4),

@@ -460,10 +460,15 @@ historia.append(P(
     "advertencia sobre la circularidad del proxy: el clasificador aprende sobre "
     "todo la señal más próxima a la etiqueta. Si dos modelos empatan, se "
     "conserva el primero en el orden de comparación "
-    "para que la selección sea determinista."
+    "para que la selección sea determinista. Cada marcador de la Figura 3 "
+    "corresponde a un territorio; la forma escalonada refleja el tamaño "
+    "muestral, no un defecto del modelo."
 ))
 historia.append(figura("roc", 12.4))
-historia.append(P("Figura 3. Curvas ROC con probabilidades fuera de pliegue.", PIECELL))
+historia.append(P(
+    "Figura 3. Curvas ROC con probabilidades fuera de pliegue; cada marcador "
+    "es un territorio de validación.", PIECELL
+))
 
 historia.append(P("Evaluación en el conjunto de prueba", H2))
 historia.append(P(

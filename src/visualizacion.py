@@ -134,12 +134,16 @@ def grafico_roc(curvas: dict) -> str:
     for (nombre, curva), color in zip(curvas.items(), COLORES):
         ax.plot(
             curva["fpr"], curva["tpr"], lw=2, color=color,
+            marker="o", markersize=3.5,
             label=f"{nombre} (AUC = {curva['auc']:.3f})",
         )
     ax.plot([0, 1], [0, 1], "--", color="gray", lw=1)
     ax.set_xlabel("Tasa de falsos positivos")
     ax.set_ylabel("Tasa de verdaderos positivos")
-    ax.set_title("Curvas ROC — validación Leave-One-Out")
+    ax.set_title(
+        "Curvas ROC — validación Leave-One-Out (12 territorios de entrenamiento)",
+        fontsize=10.5,
+    )
     ax.legend(loc="lower right", fontsize=9)
     return _guardar(fig, "fig02_roc_modelos.png")
 

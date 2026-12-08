@@ -324,7 +324,9 @@ viñetas(s, 0.85, 4.45, 7.8, 2.0, [
 imagen(s, "roc", 9.0, 1.55, 3.6, 4.8)
 notas(s, "1:15. Justificar Leave-One-Out por el tamaño del universo. Explicar "
          "que el AUC no se promedia artificialmente cuando el pliegue tiene una "
-         "sola clase. El criterio es F1 medio y la selección es determinista.")
+         "sola clase. El criterio es F1 medio y la selección es determinista. "
+         "Cada marcador de la curva ROC es un territorio; la forma escalonada se "
+         "debe a que solo hay 12, no a un defecto del modelo.")
 
 # ---------------------------------------------------------------------------
 # 8. MÓDULO 1 - RESULTADO EN PRUEBA
