@@ -69,7 +69,10 @@ primera, en GWh, y se ignora la segunda, en por ciento.
 - La "baja modernización" se calcula como la caída de potencia instalada 2023
   frente a 2022 (`100 - Dinámica` de PTIG), no como la dinámica directa. La
   dependencia usa una función de hombro monótona para no castigar con
-  pertenencia cero a los territorios más dependientes.
+  pertenencia cero a los territorios más dependientes. Puede superar `1.0`
+  cuando la generación con grupos excede el consumo facturado (Isla de la
+  Juventud, `1.1553`); se interpreta como saturación de la señal, no como un
+  porcentaje literal.
 - La hoja `PTIG` rotula la potencia como «Gigawatt», pero los valores nacionales
   (2 601,22 en 2022 y 2 480,40 en 2023) sugieren MW. El código usa
   `mw_instalados_2023` y declara la sospecha sin inventar cifras.
@@ -156,7 +159,9 @@ Valores leídos directamente de `resultados/metricas.json`:
   `1.0000`, recall `0.5000`, matriz `[[2, 0], [1, 1]]`; 2 de 4 decisiones
   modificadas y ninguna revisión. **No implica superioridad estadística**,
   porque el sistema difuso observa variables que construyen la etiqueta; se lee
-  como coherencia del razonamiento, no como validación externa.
+  como coherencia del razonamiento, no como validación externa. Además, gana
+  precisión pero pierde recall: deja de señalar un territorio de clase alta, un
+  intercambio que se declara en lugar de ocultarse.
 - Ablación de características: con las dos variables residenciales duplicadas,
   las métricas no cambian (F1 prueba `0.8000`); sin generación per cápita, el
   F1 LOO baja a `0.2500` y el F1 de prueba a `0.5000`. Es evidencia de la

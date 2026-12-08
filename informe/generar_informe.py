@@ -385,7 +385,10 @@ historia.append(P(
     "los valores nacionales (2 601,22 en 2022 y 2 480,40 en 2023) son coherentes "
     "con megawatts. El código renombra el campo a "
     "<font face='Courier'>mw_instalados_2023</font> y la sospecha de error de "
-    "rotulación se declara aquí; no se inventa ninguna cifra."
+    "rotulación se declara aquí; no se inventa ninguna cifra. La dependencia "
+    "puede superar 1.0 cuando la generación con grupos excede el consumo "
+    "facturado (Isla de la Juventud, 1.1553); se interpreta como saturación de "
+    "la señal, no como un porcentaje literal."
 ))
 historia.append(figura("indicadores", 15.8))
 historia.append(P(
@@ -536,7 +539,9 @@ historia.append(P(
     "difuso observa los indicadores que intervienen en la construcción de la "
     "etiqueta proxy. La diferencia de F1 debe interpretarse como coherencia "
     "interna del razonamiento, no como superioridad estadística frente al "
-    "clasificador."
+    "clasificador: el sistema gana precisión pero pierde recall, porque deja de "
+    "señalar un territorio de clase alta. Ese intercambio se declara y debe "
+    "decidirse con el decisor según el coste asimétrico de cada error."
 ))
 historia.append(figura("matrices", 12.2))
 historia.append(P("Figura 5. Matrices de confusión del modelo y del sistema integrado en prueba.", PIECELL))
@@ -564,7 +569,7 @@ historia.append(tabla([
      "Elitismo", str(AG["parametros"]["n_elitas"])],
     ["Presupuesto", f"{AG['presupuesto']:,}",
      "Paso / mínimo / máximo", f"{AG['parametros']['paso']} / {AG['parametros']['min_gen']} / {AG['parametros']['max_gen']}"],
-    ["Evaluaciones", str(AG["n_evaluaciones"]), "Semilla", "42"],
+    ["Evaluaciones únicas", str(AG["n_evaluaciones"]), "Semilla", "42"],
 ], [3.3, 4.8, 3.6, 4.7]))
 historia.append(P("Tabla 3. Parámetros del algoritmo genético.", PIECELL))
 historia.append(figura("convergencia", 13.0))

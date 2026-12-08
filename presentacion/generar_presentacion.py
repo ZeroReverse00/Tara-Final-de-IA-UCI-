@@ -336,7 +336,7 @@ tabla(s, [
     ["ROC-AUC", fmt(ML["roc_auc"]), "Orden de las clases"],
     ["F1", fmt(ML["f1"]), "Equilibrio entre precisión y recall"],
     ["Exactitud", fmt(ML["accuracy"]), "3 de 4 correctos"],
-    ["Matriz", str(ML["matriz_confusion"]), "Territorios mal clasificados"],
+    ["Matriz", str(ML["matriz_confusion"]), "Distribución real/predicha"],
 ], 0.8, 1.5, 7.2, 2.7, [2.1, 2.1, 3.0], tam=13)
 rect(s, 8.3, 1.5, 4.2, 2.7, RGBColor(254, 242, 242))
 texto(s, 8.6, 1.75, 3.6, 0.4, "Punto clave", tam=17, negrita=True, color=ROJO)
@@ -410,7 +410,7 @@ tabla(s, [
     ["Torneo", str(AG["parametros"]["tamano_torneo"]),
      "Elitismo", str(AG["parametros"]["n_elitas"])],
     ["Paso / mín. / máx.", "50 / 1 / 30",
-     "Evaluaciones", str(AG["n_evaluaciones"])],
+     "Evaluaciones únicas", str(AG["n_evaluaciones"])],
 ], 0.75, 1.45, 6.2, 2.9, [2.2, 1.4, 2.2, 1.4], tam=12)
 texto(s, 0.85, 4.55, 6.0, 1.8,
       f"Fitness AG: {fmt(AG['fitness'])}\n"
