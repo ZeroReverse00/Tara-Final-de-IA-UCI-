@@ -1,17 +1,17 @@
 provincia,probabilidad_ml,prioridad,categoria,accion,revision,reglas
-Pinar del Río,0.38676,0.4275,MEDIA,Refuerzo de la red de distribución residencial,False,
-Artemisa,0.24922,0.1473,BAJA,Monitoreo y mantenimiento rutinario de la red,False,RE04;RE05;RE07
-La Habana,0.01247,0.049,BAJA,Monitoreo y mantenimiento rutinario de la red,False,RE05;RE07
-Mayabeque,0.32579,0.2801,BAJA,Monitoreo y mantenimiento rutinario de la red,False,RE07
-Matanzas,0.15819,0.0895,BAJA,Monitoreo y mantenimiento rutinario de la red,False,RE05;RE07
-Villa Clara,0.48458,0.5393,ALTA,Reducir dependencia de grupos electrógenos con inversión prioritaria,False,RE02;RE07
-Cienfuegos,0.86097,0.4268,MEDIA,Refuerzo de la red de distribución residencial,False,RE07
-Sancti Spíritus,0.69517,0.6076,ALTA,Reducir dependencia de grupos electrógenos con inversión prioritaria,False,RE02;RE07
-Ciego de Ávila,0.55242,0.4142,MEDIA,Refuerzo de la red de distribución residencial,False,RE07
-Camagüey,0.64731,0.571,ALTA,Reducir dependencia de grupos electrógenos con inversión prioritaria,False,RE02
-Las Tunas,0.63779,0.5428,ALTA,Reducir dependencia de grupos electrógenos con inversión prioritaria,False,RE07
-Holguín,0.16998,0.2342,BAJA,Monitoreo y mantenimiento rutinario de la red,False,RE05;RE07
-Granma,0.61245,0.5242,ALTA,Reducir dependencia de grupos electrógenos con inversión prioritaria,False,RE07
-Santiago de Cuba,0.53995,0.4569,MEDIA,Refuerzo de la red de distribución residencial,False,
-Guantánamo,0.67797,0.5374,ALTA,Reducir dependencia de grupos electrógenos con inversión prioritaria,False,RE07
-Isla de la Juventud,0.98875,0.5481,ALTA,Reducir dependencia de grupos electrógenos con inversión prioritaria,False,RE07
+Pinar del Río,0.37838,0.5283,ALTA,Reducir dependencia de grupos electrógenos con inversión prioritaria,False,
+Artemisa,0.2746,0.2062,BAJA,Monitoreo y mantenimiento rutinario de la red,False,RE05;RE07
+La Habana,0.0331,0.0979,BAJA,Monitoreo y mantenimiento rutinario de la red,False,RE05;RE07
+Mayabeque,0.32123,0.1905,BAJA,Monitoreo y mantenimiento rutinario de la red,False,RE07
+Matanzas,0.18044,0.1268,BAJA,Monitoreo y mantenimiento rutinario de la red,False,RE05;RE07
+Villa Clara,0.51549,0.5212,ALTA,Reducir dependencia de grupos electrógenos con inversión prioritaria,False,RE07
+Cienfuegos,0.85851,0.615,CRITICA,Modernización integral de generación y red en el territorio,False,RE01;RE07
+Sancti Spíritus,0.68314,0.5525,ALTA,Reducir dependencia de grupos electrógenos con inversión prioritaria,False,RE07
+Ciego de Ávila,0.54889,0.4037,MEDIA,Refuerzo de la red de distribución residencial,False,RE07
+Camagüey,0.66328,0.4732,MEDIA,Refuerzo de la red de distribución residencial,False,
+Las Tunas,0.5933,0.4403,MEDIA,Refuerzo de la red de distribución residencial,False,RE07
+Holguín,0.19609,0.2079,BAJA,Monitoreo y mantenimiento rutinario de la red,False,RE05;RE07
+Granma,0.59352,0.4127,MEDIA,Refuerzo de la red de distribución residencial,False,RE07
+Santiago de Cuba,0.55489,0.4006,MEDIA,Refuerzo de la red de distribución residencial,False,
+Guantánamo,0.61873,0.4233,MEDIA,Refuerzo de la red de distribución residencial,False,RE07
+Isla de la Juventud,0.98638,0.7364,CRITICA,Modernización integral de generación y red en el territorio,False,RE01;RE02;RE07

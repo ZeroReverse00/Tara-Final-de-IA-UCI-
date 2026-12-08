@@ -1,17 +1,17 @@
-provincia,prioridad,asignacion_genetica,asignacion_voraz,cobertura
-Pinar del Río,0.4275,700,600,0.9984
-Artemisa,0.1473,350,600,0.9959
-La Habana,0.049,200,600,0.9845
-Mayabeque,0.2801,450,600,0.995
-Matanzas,0.0895,300,600,0.996
-Villa Clara,0.5393,800,650,0.9982
-Cienfuegos,0.4268,700,600,0.9984
-Sancti Spíritus,0.6076,850,650,0.998
-Ciego de Ávila,0.4142,600,600,0.9965
-Camagüey,0.571,900,650,0.9989
-Las Tunas,0.5428,800,650,0.9982
-Holguín,0.2342,400,600,0.9943
-Granma,0.5242,700,650,0.9965
-Santiago de Cuba,0.4569,750,650,0.9987
-Guantánamo,0.5374,750,650,0.9974
-Isla de la Juventud,0.5481,750,650,0.9972
+provincia,prioridad,asignacion_genetica,asignacion_voraz,asignacion_voraz_marginal,cobertura
+Pinar del Río,0.5283,750,650,800,0.9976
+Artemisa,0.2062,400,600,400,0.9958
+La Habana,0.0979,250,600,300,0.9888
+Mayabeque,0.1905,400,600,400,0.9966
+Matanzas,0.1268,350,600,300,0.997
+Villa Clara,0.5212,700,650,800,0.9966
+Cienfuegos,0.615,900,650,900,0.9985
+Sancti Spíritus,0.5525,750,650,800,0.9971
+Ciego de Ávila,0.4037,650,600,650,0.998
+Camagüey,0.4732,650,650,700,0.9964
+Las Tunas,0.4403,700,650,650,0.9982
+Holguín,0.2079,400,600,400,0.9957
+Granma,0.4127,600,600,650,0.9965
+Santiago de Cuba,0.4006,650,600,650,0.9981
+Guantánamo,0.4233,650,650,650,0.9976
+Isla de la Juventud,0.7364,1200,650,950,0.9995

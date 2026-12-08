@@ -11,7 +11,9 @@ limitado entre los 16 territorios cubanos.
     presupuesto no ejecutado.
   * Selección por torneo, cruce uniforme, mutación entera y elitismo.
 
-Se compara con una asignación voraz (greedy) como línea de base.
+Se compara con dos líneas de base voraces: un reparto round-robin por orden de
+prioridad (débil) y una voraz por ganancia marginal (fuerte). Reportar ambas
+evita atribuir al AG una superioridad que solo existe frente a la primera.
 """
 
 from __future__ import annotations
@@ -158,6 +160,37 @@ class AlgoritmoGeneticoInversion:
         genes = self.reparar(genes)
         return {p: int(g * PASO) for p, g in zip(self.provincias, genes)}
 
+    def asignacion_voraz_marginal(self) -> dict[str, int]:
+        """Voraz por ganancia marginal: cada paso elige el gen que más sube el fitness.
+
+        Es una línea de base más fuerte que el round-robin. Si el AG no la
+        supera, se declara: en un problema casi separable y cóncavo una
+        heurística marginal es muy competitiva. El valor del AG está en
+        explorar el espacio y respetar restricciones, no en garantizar el
+        óptimo.
+        """
+        genes = np.full(self.n, MIN_GEN, dtype=int)
+        restante = self.max_total - int(genes.sum())
+        while restante > 0:
+            base = self.fitness(genes)
+            mejor_indice = -1
+            mejor_ganancia = -np.inf
+            for i in range(self.n):
+                if genes[i] >= MAX_GEN:
+                    continue
+                candidato = genes.copy()
+                candidato[i] += 1
+                ganancia = self.fitness(candidato) - base
+                if ganancia > mejor_ganancia:
+                    mejor_ganancia = ganancia
+                    mejor_indice = i
+            if mejor_indice < 0:
+                break
+            genes[mejor_indice] += 1
+            restante -= 1
+        genes = self.reparar(genes)
+        return {p: int(g * PASO) for p, g in zip(self.provincias, genes)}
+
     # ------------------------------------------------------------------
     # Ciclo evolutivo
     # ------------------------------------------------------------------
@@ -200,19 +233,36 @@ class AlgoritmoGeneticoInversion:
         genes = mejor if mejor is not None else poblacion[0]
         genes = self.reparar(genes)
         asignacion = {p: int(g * PASO) for p, g in zip(self.provincias, genes)}
+        fitness_ag = self.fitness(genes)
+        n_evaluaciones_ag = self.n_evaluaciones
+
         voraz = self.asignacion_voraz()
         genes_voraz = np.array([v // PASO for v in voraz.values()], dtype=int)
+        fitness_voraz = self.fitness(genes_voraz)
+
+        voraz_marginal = self.asignacion_voraz_marginal()
+        genes_marginal = np.array(
+            [v // PASO for v in voraz_marginal.values()], dtype=int
+        )
+        fitness_marginal = self.fitness(genes_marginal)
 
         return {
             "asignacion": asignacion,
             "presupuesto": PRESUPUESTO,
             "presupuesto_usado": int(sum(asignacion.values())),
-            "fitness": round(float(self.fitness(genes)), 6),
-            "fitness_voraz": round(float(self.fitness(genes_voraz)), 6),
+            "fitness": round(float(fitness_ag), 6),
+            "fitness_voraz": round(float(fitness_voraz), 6),
             "asignacion_voraz": voraz,
+            "fitness_voraz_marginal": round(float(fitness_marginal), 6),
+            "asignacion_voraz_marginal": voraz_marginal,
             "mejora_porcentual": round(
-                100 * (self.fitness(genes) - self.fitness(genes_voraz))
-                / max(abs(self.fitness(genes_voraz)), 1e-9),
+                100 * (fitness_ag - fitness_voraz)
+                / max(abs(fitness_voraz), 1e-9),
+                2,
+            ),
+            "mejora_vs_voraz_marginal": round(
+                100 * (fitness_ag - fitness_marginal)
+                / max(abs(fitness_marginal), 1e-9),
                 2,
             ),
             "cobertura": {
@@ -222,7 +272,8 @@ class AlgoritmoGeneticoInversion:
                 for i, p in enumerate(self.provincias)
             },
             "historial": historial,
-            "n_evaluaciones": self.n_evaluaciones,
+            "n_evaluaciones": n_evaluaciones_ag,
+            "n_evaluaciones_lineas_base": self.n_evaluaciones - n_evaluaciones_ag,
             "parametros": {
                 **GA,
                 "presupuesto": PRESUPUESTO,

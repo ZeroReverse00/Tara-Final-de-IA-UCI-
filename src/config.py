@@ -94,12 +94,14 @@ PROPORCION_TEST = 0.25
 N_SPLITS = 16  # Leave-One-Out (un territorio sale en cada pliegue)
 
 # Características del Módulo 1. Se excluyen las variables que construyen la
-# etiqueta (generación con grupos, potencia instalada y número de grupos) para
-# evitar fuga directa de información.
+# etiqueta (generación con grupos, potencia instalada y número de grupos) y,
+# además, las dos que reproducen EXACTAMENTE el 25 % residencial del índice:
+# ``consumo_residencial_gwh`` y ``pct_residencial``. Ambas son redundantes entre
+# sí (su cociente es el mismo porcentaje) y permitían reconstruir ese componente
+# de la etiqueta sin aprender nada. La ablación en ``integracion.py`` documenta
+# el efecto de retirar también la generación per cápita.
 CARACTERISTICAS_ML = [
     "consumo_total_gwh",
-    "consumo_residencial_gwh",
-    "pct_residencial",
     "pct_estatal",
     "pct_alumbrado_publico",
     "generacion_grupos_mwh_por_hab",
@@ -109,18 +111,21 @@ CARACTERISTICAS_ML = [
 # Módulo 2: reglas de producción + lógica difusa
 # ---------------------------------------------------------------------------
 UMBRALES = {
-    # Funciones de pertenencia trapezoidales / triangulares
+    # Funciones de pertenencia. La dependencia usa un "hombro" monótono:
+    # crece de 0.12 a 0.35 y se satura en 1. El trapecio anterior castigaba a
+    # los territorios MÁS dependientes (Cienfuegos 0.607, Isla 1.155) con
+    # pertenencia 0, lo que invertía el sentido de la regla.
     "dependencia_baja": 0.12,
-    "dependencia_media": 0.22,
     "dependencia_alta": 0.35,
-    "dependencia_muy_alta": 0.55,
     "residencial_baja": 0.55,
     "residencial_media": 0.65,
     "residencial_alta": 0.72,
     "alumbrado_alto": 0.015,
-    "perfecta_baja": 0.05,
-    "perfecta_media": 0.12,
-    "perfecta_alta": 0.20,
+    # "Baja modernización" = caída de la potencia instalada 2023 vs 2022,
+    # en puntos porcentuales. La hoja PTIG trae "Dinámica (%)" como
+    # 2023/2022*100 (p. ej. 79.43 en Pinar del Río); la caída es 100 - dinámica.
+    "modernizacion_caida_baja": 5.0,
+    "modernizacion_caida_alta": 20.0,
     "generacion_baja": 0.60,
     "generacion_media": 1.00,
     # Decisión final

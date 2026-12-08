@@ -35,6 +35,7 @@ def describir_dataset(tabla: pd.DataFrame, X: pd.DataFrame, y: pd.Series) -> dic
         "unidad_analisis": CONTEXTO_CUBANO["unidad_analisis"],
         "n_territorios": int(len(tabla)),
         "n_caracteristicas": int(X.shape[1]),
+        "n_columnas_csv": int(tabla.shape[1]),
         "clase_alta": int(y.sum()),
         "clase_baja": int((y == 0).sum()),
         "proporcion_alta": round(float(y.mean()), 4),

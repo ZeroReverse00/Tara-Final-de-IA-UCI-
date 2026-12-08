@@ -37,6 +37,17 @@ ACCIONES_LEGIBLES = {
     "VERIFICACION_CAMPO": "Verificación técnica en campo antes de asignar inversión",
 }
 
+# Ordinales para combinar la categoría del puntaje con la que afirman las
+# reglas: una regla puede escalar la categoría, pero nunca degradarla.
+ORDEN_CATEGORIA = {"BAJA": 0, "MEDIA": 1, "ALTA": 2, "CRITICA": 3}
+SEVERIDAD_ACCION = {
+    "MONITOREO_RED": 0,
+    "REFUERZO_RESIDENCIAL": 1,
+    "REDUCCION_GRUPOS": 2,
+    "MODERNIZACION_INTEGRAL": 3,
+    "VERIFICACION_CAMPO": 4,
+}
+
 
 # ---------------------------------------------------------------------------
 # Lógica difusa
@@ -61,16 +72,29 @@ def campana(x: float, a: float, b: float, c: float) -> float:
     return round((c - x) / (c - b), 4)
 
 
+def hombro(x: float, a: float, b: float) -> float:
+    """Pertenencia monótona creciente: 0 hasta ``a``, 1 desde ``b``.
+
+    Se usa para conceptos donde "más es peor" sin techo razonable, como la
+    dependencia de grupos electrógenos. Un trapecio tradicional devolvería 0
+    para los valores extremos (Isla de la Juventud, 1.155), justo los que más
+    deberían alertar.
+    """
+    if x <= a:
+        return 0.0
+    if x >= b:
+        return 1.0
+    return round((x - a) / (b - a), 4)
+
+
 def membresias(indicadores: dict[str, float], umbrales: dict | None = None) -> dict[str, float]:
     """Calcula los conceptos difusos usados por las reglas."""
     u = umbrales or UMBRALES
 
-    dependencia = trapecio(
+    dependencia = hombro(
         float(indicadores["dependencia_grupos"]),
         u["dependencia_baja"],
-        u["dependencia_media"],
         u["dependencia_alta"],
-        u["dependencia_muy_alta"],
     )
     residencial = trapecio(
         float(indicadores["pct_residencial"]) / 100,
@@ -93,15 +117,17 @@ def membresias(indicadores: dict[str, float], umbrales: dict | None = None) -> d
         u["generacion_media"] * 2.5,
         u["generacion_media"] * 4,
     )
-    dinamica = float(indicadores["dinamica_potencia_pct"])
-    if dinamica <= u["perfecta_baja"] * 100:
+    # La fuente entrega "Dinámica (%)" = potencia 2023 / potencia 2022 * 100.
+    # "Baja modernización" es la caída en puntos porcentuales: 100 - dinámica.
+    caida_potencia = 100.0 - float(indicadores["dinamica_potencia_pct"])
+    if caida_potencia >= u["modernizacion_caida_alta"]:
         baja_modernizacion = 1.0
-    elif dinamica >= u["perfecta_alta"] * 100:
+    elif caida_potencia <= u["modernizacion_caida_baja"]:
         baja_modernizacion = 0.0
     else:
         baja_modernizacion = round(
-            (u["perfecta_alta"] * 100 - dinamica)
-            / ((u["perfecta_alta"] - u["perfecta_baja"]) * 100),
+            (caida_potencia - u["modernizacion_caida_baja"])
+            / (u["modernizacion_caida_alta"] - u["modernizacion_caida_baja"]),
             4,
         )
 
@@ -151,7 +177,13 @@ class MotorReglasDifusas:
             return m["baja_modernizacion"] >= 0.60 and m["presion_grupos"] >= 0.40
 
         def demanda_media(m):
-            return 0.30 <= m["demanda_residencial"] < 0.50 and m["presion_grupos"] < 0.60
+            # Se excluye el caso ya cubierto por RE05 para que una misma
+            # situación no reciba a la vez "monitoreo" y "refuerzo".
+            return (
+                0.30 <= m["demanda_residencial"] < 0.50
+                and m["presion_grupos"] < 0.60
+                and not bajo(m)
+            )
 
         def bajo(m):
             return m["probabilidad_ml"] < u["prob_baja"] and m["presion_grupos"] < 0.30
@@ -190,7 +222,7 @@ class MotorReglasDifusas:
                 id="RE03",
                 descripcion=(
                     "Si la potencia instalada apenas se modernizó y persiste la presión, "
-                    "aplicar inversión compensatoria de equipamiento."
+                    "aplicar inversión compensatoria para reducir la dependencia de grupos."
                 ),
                 prioridad=88,
                 condiciones=(sin_modernizacion,),
@@ -270,7 +302,11 @@ class MotorReglasDifusas:
                 efectos = []
                 for clave, valor in regla.acciones.items():
                     resuelto = valor(memoria) if callable(valor) else valor
-                    if clave == "categoria" and memoria["categoria"] in ("CRITICA", "ALTA"):
+                    if clave == "categoria":
+                        actual = memoria["categoria"]
+                        if actual is None or ORDEN_CATEGORIA[resuelto] > ORDEN_CATEGORIA[actual]:
+                            memoria["categoria"] = resuelto
+                            efectos.append(f"{clave}={resuelto}")
                         continue
                     memoria[clave] = resuelto
                     efectos.append(f"{clave}={resuelto}")
@@ -300,18 +336,26 @@ class MotorReglasDifusas:
         else:
             categoria = "BAJA"
 
+        # Precedencia regla/puntaje: si una regla afirmó una categoría más
+        # severa que la del puntaje, se conserva la de la regla.
+        categoria_regla = memoria["categoria"]
+        if categoria_regla and ORDEN_CATEGORIA[categoria_regla] > ORDEN_CATEGORIA[categoria]:
+            categoria = categoria_regla
+
         # Una revisión impide degradar silenciosamente un territorio.
         if memoria["revision"] and categoria == "BAJA":
             categoria = "MEDIA"
         if memoria["revision"]:
             accion_final = "VERIFICACION_CAMPO"
         else:
-            accion_final = memoria["accion"] or {
+            accion_puntaje = {
                 "CRITICA": "MODERNIZACION_INTEGRAL",
                 "ALTA": "REDUCCION_GRUPOS",
                 "MEDIA": "REFUERZO_RESIDENCIAL",
                 "BAJA": "MONITOREO_RED",
             }[categoria]
+            candidatas = [a for a in (memoria["accion"], accion_puntaje) if a]
+            accion_final = max(candidatas, key=lambda a: SEVERIDAD_ACCION.get(a, 0))
 
         return {
             "provincia": str(indicadores.get("provincia", "")),

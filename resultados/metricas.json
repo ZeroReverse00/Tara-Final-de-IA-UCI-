@@ -9,16 +9,13 @@
     "semilla": 42,
     "umbrales_experto": {
       "dependencia_baja": 0.12,
-      "dependencia_media": 0.22,
       "dependencia_alta": 0.35,
-      "dependencia_muy_alta": 0.55,
       "residencial_baja": 0.55,
       "residencial_media": 0.65,
       "residencial_alta": 0.72,
       "alumbrado_alto": 0.015,
-      "perfecta_baja": 0.05,
-      "perfecta_media": 0.12,
-      "perfecta_alta": 0.2,
+      "modernizacion_caida_baja": 5.0,
+      "modernizacion_caida_alta": 20.0,
       "generacion_baja": 0.6,
       "generacion_media": 1.0,
       "critica": 0.7,
@@ -44,13 +41,14 @@
       ]
     },
     "declaracion_ia": "Se empleó un asistente de IA generativa (OpenCode) como apoyo en la depuración del código, la extracción de tablas, la generación de figuras y sugerencias de redacción. El estudiante revisó, validó y asumió la responsabilidad técnica total del contenido. Las cifras provienen de ONEI; la etiqueta y las reglas son construcciones didácticas declaradas, no dictámenes oficiales.",
-    "tiempo_ejecucion_seg": 12.39
+    "tiempo_ejecucion_seg": 14.89
   },
   "descripcion_dataset": {
     "fuente": "ONEI, 'Electricidad en Cuba. Indicadores Seleccionados. Enero - Diciembre 2023' (edición 2024), hojas DESTINO, DCFPP, GGEPP, ENUMGE, PTIG y BALANCE; población del Censo de Población y Viviendas 2012.",
     "unidad_analisis": "15 provincias + municipio especial Isla de la Juventud (16 territorios). La publicación oficial consultada no desagrega estos indicadores por municipio.",
     "n_territorios": 16,
-    "n_caracteristicas": 6,
+    "n_caracteristicas": 4,
+    "n_columnas_csv": 29,
     "clase_alta": 8,
     "clase_baja": 8,
     "proporcion_alta": 0.5,
@@ -64,6 +62,55 @@
     ],
     "n_train": 12,
     "n_test": 4
+  },
+  "ablacion_caracteristicas": {
+    "nota": "Variantes entrenadas con la misma partición y semilla. 'con_duplicados_residenciales' reincorpora las dos variables que reproducen el 25 % residencial de la etiqueta; 'sin_generacion_per_capita' retira la variable asociada al 60 % de la etiqueta. Sirve para declarar la circularidad del proxy, no para elegir modelo.",
+    "final": {
+      "n_caracteristicas": 4,
+      "variables": [
+        "consumo_total_gwh",
+        "pct_estatal",
+        "pct_alumbrado_publico",
+        "generacion_grupos_mwh_por_hab"
+      ],
+      "loo_mejor_modelo": "Regresión Logística",
+      "loo_f1": 0.3333,
+      "test_f1": 0.8,
+      "test_accuracy": 0.75
+    },
+    "variantes": {
+      "con_duplicados_residenciales": {
+        "n_caracteristicas": 6,
+        "variables": [
+          "consumo_total_gwh",
+          "pct_estatal",
+          "pct_alumbrado_publico",
+          "generacion_grupos_mwh_por_hab",
+          "consumo_residencial_gwh",
+          "pct_residencial"
+        ],
+        "loo_mejor_modelo": "Regresión Logística",
+        "loo_f1": 0.3333,
+        "test_f1": 0.8,
+        "test_accuracy": 0.75,
+        "test_recall": 1.0,
+        "test_roc_auc": 1.0
+      },
+      "sin_generacion_per_capita": {
+        "n_caracteristicas": 3,
+        "variables": [
+          "consumo_total_gwh",
+          "pct_estatal",
+          "pct_alumbrado_publico"
+        ],
+        "loo_mejor_modelo": "Regresión Logística",
+        "loo_f1": 0.25,
+        "test_f1": 0.5,
+        "test_accuracy": 0.5,
+        "test_recall": 0.5,
+        "test_roc_auc": 0.75
+      }
+    }
   },
   "comparacion_modelos": {
     "por_modelo": {
@@ -92,8 +139,8 @@
       },
       "Random Forest": {
         "accuracy": {
-          "media": 0.5833,
-          "desviacion": 0.493
+          "media": 0.6667,
+          "desviacion": 0.4714
         },
         "f1": {
           "media": 0.25,
@@ -140,30 +187,29 @@
     "mejor_por_f1": "Regresión Logística",
     "cv": "LeaveOneOut",
     "probabilidades_loo": [
-      0.58463,
-      0.31188,
-      0.12266,
-      0.52114,
-      0.20727,
-      0.38499,
-      0.86578,
-      0.64627,
-      0.42507,
-      0.53206,
-      0.56952,
-      0.21004,
-      0.73561,
-      0.75277,
-      0.59409,
-      0.97474
+      0.55175,
+      0.33196,
+      0.15401,
+      0.46345,
+      0.23058,
+      0.44764,
+      0.86407,
+      0.63372,
+      0.43012,
+      0.55988,
+      0.52779,
+      0.23454,
+      0.69837,
+      0.76206,
+      0.5388,
+      0.97262
     ]
   },
   "curvas_roc": {
     "Regresión Logística": {
       "fpr": [
         0.0,
-        0.16667,
-        0.16667,
+        0.0,
         0.33333,
         0.33333,
         0.5,
@@ -172,7 +218,6 @@
       ],
       "tpr": [
         0.0,
-        0.0,
         0.16667,
         0.16667,
         0.83333,
@@ -180,7 +225,7 @@
         1.0,
         1.0
       ],
-      "auc": 0.6667
+      "auc": 0.6944
     },
     "Random Forest": {
       "fpr": [
@@ -191,8 +236,6 @@
         0.16667,
         0.33333,
         0.33333,
-        0.5,
-        0.5,
         1.0
       ],
       "tpr": [
@@ -200,33 +243,27 @@
         0.16667,
         0.33333,
         0.33333,
-        0.5,
-        0.5,
-        0.66667,
-        0.66667,
+        0.83333,
+        0.83333,
         1.0,
         1.0
       ],
-      "auc": 0.75
+      "auc": 0.8611
     },
     "SVM (RBF)": {
       "fpr": [
         0.0,
-        0.16667,
-        0.5,
-        0.5,
+        0.0,
         1.0,
         1.0
       ],
       "tpr": [
         0.0,
-        0.0,
-        0.0,
         0.16667,
         0.16667,
         1.0
       ],
-      "auc": 0.0833
+      "auc": 0.1667
     }
   },
   "mejor_modelo": "Regresión Logística",
@@ -294,21 +331,21 @@
       1
     ],
     "probabilidades": [
-      0.38522,
-      0.83757,
-      0.62835,
-      0.68745
+      0.36166,
+      0.83817,
+      0.59551,
+      0.62332
     ]
   },
   "sistema_experto_test": {
-    "accuracy": 0.5,
-    "f1": 0.5,
-    "precision": 0.5,
+    "accuracy": 0.75,
+    "f1": 0.6667,
+    "precision": 1.0,
     "recall": 0.5,
     "matriz_confusion": [
       [
-        1,
-        1
+        2,
+        0
       ],
       [
         1,
@@ -316,23 +353,23 @@
       ]
     ],
     "n_revisiones": 0,
-    "n_decisiones_modificadas": 1,
+    "n_decisiones_modificadas": 2,
     "decisiones": [
       {
         "provincia": "Mayabeque",
         "categoria": "BAJA",
         "accion": "MONITOREO_RED",
         "accion_legible": "Monitoreo y mantenimiento rutinario de la red",
-        "prioridad": 0.298,
+        "prioridad": 0.2027,
         "revision": false,
         "senales": [
           "ALUMBRADO_PUBLICO_ELEVADO"
         ],
         "membresias": {
-          "presion_grupos": 0.4956,
+          "presion_grupos": 0.2155,
           "demanda_residencial": 0.1252,
           "baja_modernizacion": 0.0,
-          "dependencia": 0.826,
+          "dependencia": 0.3591,
           "residencial": 0.0,
           "alumbrado": 0.6261,
           "generacion_per_capita": 0.0
@@ -352,27 +389,36 @@
       },
       {
         "provincia": "Cienfuegos",
-        "categoria": "MEDIA",
-        "accion": "REFUERZO_RESIDENCIAL",
-        "accion_legible": "Refuerzo de la red de distribución residencial",
-        "prioridad": 0.4198,
+        "categoria": "CRITICA",
+        "accion": "MODERNIZACION_INTEGRAL",
+        "accion_legible": "Modernización integral de generación y red en el territorio",
+        "prioridad": 0.6089,
         "revision": false,
         "senales": [
           "ALUMBRADO_PUBLICO_ELEVADO"
         ],
         "membresias": {
-          "presion_grupos": 0.3693,
+          "presion_grupos": 0.9693,
           "demanda_residencial": 0.2484,
           "baja_modernizacion": 0.0,
-          "dependencia": 0.0,
+          "dependencia": 1.0,
           "residencial": 0.1034,
           "alumbrado": 0.8283,
           "generacion_per_capita": 0.9233
         },
         "reglas_disparadas": [
+          "RE01",
           "RE07"
         ],
         "traza": [
+          {
+            "regla": "RE01",
+            "descripcion": "Si el modelo anticipa alta presión eléctrica y la presión difusa es elevada, incluir el territorio en modernización integral.",
+            "efectos": [
+              "categoria=CRITICA",
+              "accion=MODERNIZACION_INTEGRAL"
+            ]
+          },
           {
             "regla": "RE07",
             "descripcion": "Si el alumbrado público tiene peso elevado, marcar eficiencia y pérdidas.",
@@ -384,19 +430,19 @@
       },
       {
         "provincia": "Granma",
-        "categoria": "ALTA",
-        "accion": "REDUCCION_GRUPOS",
-        "accion_legible": "Reducir dependencia de grupos electrógenos con inversión prioritaria",
-        "prioridad": 0.5289,
+        "categoria": "MEDIA",
+        "accion": "REFUERZO_RESIDENCIAL",
+        "accion_legible": "Refuerzo de la red de distribución residencial",
+        "prioridad": 0.4133,
         "revision": false,
         "senales": [
           "ALUMBRADO_PUBLICO_ELEVADO"
         ],
         "membresias": {
-          "presion_grupos": 0.594,
+          "presion_grupos": 0.2582,
           "demanda_residencial": 0.7301,
           "baja_modernizacion": 0.0,
-          "dependencia": 0.99,
+          "dependencia": 0.4304,
           "residencial": 0.673,
           "alumbrado": 0.9587,
           "generacion_per_capita": 0.0
@@ -416,19 +462,19 @@
       },
       {
         "provincia": "Guantánamo",
-        "categoria": "ALTA",
-        "accion": "REDUCCION_GRUPOS",
-        "accion_legible": "Reducir dependencia de grupos electrógenos con inversión prioritaria",
-        "prioridad": 0.5402,
+        "categoria": "MEDIA",
+        "accion": "REFUERZO_RESIDENCIAL",
+        "accion_legible": "Refuerzo de la red de distribución residencial",
+        "prioridad": 0.4247,
         "revision": false,
         "senales": [
           "ALUMBRADO_PUBLICO_ELEVADO"
         ],
         "membresias": {
-          "presion_grupos": 0.5406,
+          "presion_grupos": 0.235,
           "demanda_residencial": 0.7794,
           "baja_modernizacion": 0.0,
-          "dependencia": 0.901,
+          "dependencia": 0.3917,
           "residencial": 0.7243,
           "alumbrado": 1.0,
           "generacion_per_capita": 0.0
@@ -450,22 +496,22 @@
   },
   "planificacion": {
     "probabilidades": [
-      0.38676,
-      0.24922,
-      0.01247,
-      0.32579,
-      0.15819,
-      0.48458,
-      0.86097,
-      0.69517,
-      0.55242,
-      0.64731,
-      0.63779,
-      0.16998,
-      0.61245,
-      0.53995,
-      0.67797,
-      0.98875
+      0.37838,
+      0.2746,
+      0.0331,
+      0.32123,
+      0.18044,
+      0.51549,
+      0.85851,
+      0.68314,
+      0.54889,
+      0.66328,
+      0.5933,
+      0.19609,
+      0.59352,
+      0.55489,
+      0.61873,
+      0.98638
     ],
     "predicciones": [
       0,
@@ -473,7 +519,7 @@
       0,
       0,
       0,
-      0,
+      1,
       1,
       1,
       1,
@@ -488,17 +534,17 @@
     "decisiones": [
       {
         "provincia": "Pinar del Río",
-        "categoria": "MEDIA",
-        "accion": "REFUERZO_RESIDENCIAL",
-        "accion_legible": "Refuerzo de la red de distribución residencial",
-        "prioridad": 0.4275,
+        "categoria": "ALTA",
+        "accion": "REDUCCION_GRUPOS",
+        "accion_legible": "Reducir dependencia de grupos electrógenos con inversión prioritaria",
+        "prioridad": 0.5283,
         "revision": false,
         "senales": [],
         "membresias": {
-          "presion_grupos": 0.4026,
+          "presion_grupos": 0.175,
           "demanda_residencial": 0.8792,
-          "baja_modernizacion": 0.0,
-          "dependencia": 0.671,
+          "baja_modernizacion": 1.0,
+          "dependencia": 0.2917,
           "residencial": 1.0,
           "alumbrado": 0.396,
           "generacion_per_capita": 0.0
@@ -511,7 +557,7 @@
         "categoria": "BAJA",
         "accion": "MONITOREO_RED",
         "accion_legible": "Monitoreo y mantenimiento rutinario de la red",
-        "prioridad": 0.1473,
+        "prioridad": 0.2062,
         "revision": false,
         "senales": [
           "ALUMBRADO_PUBLICO_ELEVADO"
@@ -519,26 +565,17 @@
         "membresias": {
           "presion_grupos": 0.0,
           "demanda_residencial": 0.3453,
-          "baja_modernizacion": 0.0,
+          "baja_modernizacion": 0.2929,
           "dependencia": 0.0,
           "residencial": 0.2654,
           "alumbrado": 0.6647,
           "generacion_per_capita": 0.0
         },
         "reglas_disparadas": [
-          "RE04",
           "RE05",
           "RE07"
         ],
         "traza": [
-          {
-            "regla": "RE04",
-            "descripcion": "Si la demanda residencial es media y la presión es moderada, reforzar la red de distribución residencial.",
-            "efectos": [
-              "categoria=MEDIA",
-              "accion=REFUERZO_RESIDENCIAL"
-            ]
-          },
           {
             "regla": "RE05",
             "descripcion": "Si la probabilidad del modelo y la presión difusa son bajas, mantener monitoreo y mantenimiento rutinario.",
@@ -561,7 +598,7 @@
         "categoria": "BAJA",
         "accion": "MONITOREO_RED",
         "accion_legible": "Monitoreo y mantenimiento rutinario de la red",
-        "prioridad": 0.049,
+        "prioridad": 0.0979,
         "revision": false,
         "senales": [
           "ALUMBRADO_PUBLICO_ELEVADO"
@@ -569,7 +606,7 @@
         "membresias": {
           "presion_grupos": 0.0,
           "demanda_residencial": 0.2157,
-          "baja_modernizacion": 0.0,
+          "baja_modernizacion": 0.2437,
           "dependencia": 0.0,
           "residencial": 0.0196,
           "alumbrado": 1.0,
@@ -602,16 +639,16 @@
         "categoria": "BAJA",
         "accion": "MONITOREO_RED",
         "accion_legible": "Monitoreo y mantenimiento rutinario de la red",
-        "prioridad": 0.2801,
+        "prioridad": 0.1905,
         "revision": false,
         "senales": [
           "ALUMBRADO_PUBLICO_ELEVADO"
         ],
         "membresias": {
-          "presion_grupos": 0.4956,
+          "presion_grupos": 0.2155,
           "demanda_residencial": 0.1252,
           "baja_modernizacion": 0.0,
-          "dependencia": 0.826,
+          "dependencia": 0.3591,
           "residencial": 0.0,
           "alumbrado": 0.6261,
           "generacion_per_capita": 0.0
@@ -634,7 +671,7 @@
         "categoria": "BAJA",
         "accion": "MONITOREO_RED",
         "accion_legible": "Monitoreo y mantenimiento rutinario de la red",
-        "prioridad": 0.0895,
+        "prioridad": 0.1268,
         "revision": false,
         "senales": [
           "ALUMBRADO_PUBLICO_ELEVADO"
@@ -642,7 +679,7 @@
         "membresias": {
           "presion_grupos": 0.0,
           "demanda_residencial": 0.2,
-          "baja_modernizacion": 0.0,
+          "baja_modernizacion": 0.1751,
           "dependencia": 0.0,
           "residencial": 0.0,
           "alumbrado": 1.0,
@@ -675,33 +712,24 @@
         "categoria": "ALTA",
         "accion": "REDUCCION_GRUPOS",
         "accion_legible": "Reducir dependencia de grupos electrógenos con inversión prioritaria",
-        "prioridad": 0.5393,
+        "prioridad": 0.5212,
         "revision": false,
         "senales": [
           "ALUMBRADO_PUBLICO_ELEVADO"
         ],
         "membresias": {
-          "presion_grupos": 0.6,
+          "presion_grupos": 0.5131,
           "demanda_residencial": 0.9759,
           "baja_modernizacion": 0.0,
-          "dependencia": 1.0,
+          "dependencia": 0.8552,
           "residencial": 0.9699,
           "alumbrado": 1.0,
           "generacion_per_capita": 0.0
         },
         "reglas_disparadas": [
-          "RE02",
           "RE07"
         ],
         "traza": [
-          {
-            "regla": "RE02",
-            "descripcion": "Si la dependencia de grupos es alta y hay demanda residencial, reducir la generación de emergencia con inversión prioritaria.",
-            "efectos": [
-              "categoria=ALTA",
-              "accion=REDUCCION_GRUPOS"
-            ]
-          },
           {
             "regla": "RE07",
             "descripcion": "Si el alumbrado público tiene peso elevado, marcar eficiencia y pérdidas.",
@@ -713,27 +741,36 @@
       },
       {
         "provincia": "Cienfuegos",
-        "categoria": "MEDIA",
-        "accion": "REFUERZO_RESIDENCIAL",
-        "accion_legible": "Refuerzo de la red de distribución residencial",
-        "prioridad": 0.4268,
+        "categoria": "CRITICA",
+        "accion": "MODERNIZACION_INTEGRAL",
+        "accion_legible": "Modernización integral de generación y red en el territorio",
+        "prioridad": 0.615,
         "revision": false,
         "senales": [
           "ALUMBRADO_PUBLICO_ELEVADO"
         ],
         "membresias": {
-          "presion_grupos": 0.3693,
+          "presion_grupos": 0.9693,
           "demanda_residencial": 0.2484,
           "baja_modernizacion": 0.0,
-          "dependencia": 0.0,
+          "dependencia": 1.0,
           "residencial": 0.1034,
           "alumbrado": 0.8283,
           "generacion_per_capita": 0.9233
         },
         "reglas_disparadas": [
+          "RE01",
           "RE07"
         ],
         "traza": [
+          {
+            "regla": "RE01",
+            "descripcion": "Si el modelo anticipa alta presión eléctrica y la presión difusa es elevada, incluir el territorio en modernización integral.",
+            "efectos": [
+              "categoria=CRITICA",
+              "accion=MODERNIZACION_INTEGRAL"
+            ]
+          },
           {
             "regla": "RE07",
             "descripcion": "Si el alumbrado público tiene peso elevado, marcar eficiencia y pérdidas.",
@@ -748,33 +785,24 @@
         "categoria": "ALTA",
         "accion": "REDUCCION_GRUPOS",
         "accion_legible": "Reducir dependencia de grupos electrógenos con inversión prioritaria",
-        "prioridad": 0.6076,
+        "prioridad": 0.5525,
         "revision": false,
         "senales": [
           "ALUMBRADO_PUBLICO_ELEVADO"
         ],
         "membresias": {
-          "presion_grupos": 0.6,
+          "presion_grupos": 0.4367,
           "demanda_residencial": 1.0,
           "baja_modernizacion": 0.0,
-          "dependencia": 1.0,
+          "dependencia": 0.7278,
           "residencial": 1.0,
           "alumbrado": 1.0,
           "generacion_per_capita": 0.0
         },
         "reglas_disparadas": [
-          "RE02",
           "RE07"
         ],
         "traza": [
-          {
-            "regla": "RE02",
-            "descripcion": "Si la dependencia de grupos es alta y hay demanda residencial, reducir la generación de emergencia con inversión prioritaria.",
-            "efectos": [
-              "categoria=ALTA",
-              "accion=REDUCCION_GRUPOS"
-            ]
-          },
           {
             "regla": "RE07",
             "descripcion": "Si el alumbrado público tiene peso elevado, marcar eficiencia y pérdidas.",
@@ -789,16 +817,16 @@
         "categoria": "MEDIA",
         "accion": "REFUERZO_RESIDENCIAL",
         "accion_legible": "Refuerzo de la red de distribución residencial",
-        "prioridad": 0.4142,
+        "prioridad": 0.4037,
         "revision": false,
         "senales": [
           "ALUMBRADO_PUBLICO_ELEVADO"
         ],
         "membresias": {
-          "presion_grupos": 0.6,
+          "presion_grupos": 0.5702,
           "demanda_residencial": 0.283,
           "baja_modernizacion": 0.0,
-          "dependencia": 1.0,
+          "dependencia": 0.9504,
           "residencial": 0.1695,
           "alumbrado": 0.7372,
           "generacion_per_capita": 0.0
@@ -818,50 +846,39 @@
       },
       {
         "provincia": "Camagüey",
-        "categoria": "ALTA",
-        "accion": "REDUCCION_GRUPOS",
-        "accion_legible": "Reducir dependencia de grupos electrógenos con inversión prioritaria",
-        "prioridad": 0.571,
+        "categoria": "MEDIA",
+        "accion": "REFUERZO_RESIDENCIAL",
+        "accion_legible": "Refuerzo de la red de distribución residencial",
+        "prioridad": 0.4732,
         "revision": false,
         "senales": [],
         "membresias": {
-          "presion_grupos": 0.6,
+          "presion_grupos": 0.2744,
           "demanda_residencial": 0.8941,
           "baja_modernizacion": 0.0,
-          "dependencia": 1.0,
+          "dependencia": 0.4574,
           "residencial": 1.0,
           "alumbrado": 0.4703,
           "generacion_per_capita": 0.0
         },
-        "reglas_disparadas": [
-          "RE02"
-        ],
-        "traza": [
-          {
-            "regla": "RE02",
-            "descripcion": "Si la dependencia de grupos es alta y hay demanda residencial, reducir la generación de emergencia con inversión prioritaria.",
-            "efectos": [
-              "categoria=ALTA",
-              "accion=REDUCCION_GRUPOS"
-            ]
-          }
-        ]
+        "reglas_disparadas": [],
+        "traza": []
       },
       {
         "provincia": "Las Tunas",
-        "categoria": "ALTA",
-        "accion": "REDUCCION_GRUPOS",
-        "accion_legible": "Reducir dependencia de grupos electrógenos con inversión prioritaria",
-        "prioridad": 0.5428,
+        "categoria": "MEDIA",
+        "accion": "REFUERZO_RESIDENCIAL",
+        "accion_legible": "Refuerzo de la red de distribución residencial",
+        "prioridad": 0.4403,
         "revision": false,
         "senales": [
           "ALUMBRADO_PUBLICO_ELEVADO"
         ],
         "membresias": {
-          "presion_grupos": 0.501,
+          "presion_grupos": 0.2178,
           "demanda_residencial": 0.9223,
           "baja_modernizacion": 0.0,
-          "dependencia": 0.835,
+          "dependencia": 0.363,
           "residencial": 0.9029,
           "alumbrado": 1.0,
           "generacion_per_capita": 0.0
@@ -884,16 +901,16 @@
         "categoria": "BAJA",
         "accion": "MONITOREO_RED",
         "accion_legible": "Monitoreo y mantenimiento rutinario de la red",
-        "prioridad": 0.2342,
+        "prioridad": 0.2079,
         "revision": false,
         "senales": [
           "ALUMBRADO_PUBLICO_ELEVADO"
         ],
         "membresias": {
-          "presion_grupos": 0.1914,
+          "presion_grupos": 0.0832,
           "demanda_residencial": 0.5852,
           "baja_modernizacion": 0.0,
-          "dependencia": 0.319,
+          "dependencia": 0.1387,
           "residencial": 0.4815,
           "alumbrado": 1.0,
           "generacion_per_capita": 0.0
@@ -922,19 +939,19 @@
       },
       {
         "provincia": "Granma",
-        "categoria": "ALTA",
-        "accion": "REDUCCION_GRUPOS",
-        "accion_legible": "Reducir dependencia de grupos electrógenos con inversión prioritaria",
-        "prioridad": 0.5242,
+        "categoria": "MEDIA",
+        "accion": "REFUERZO_RESIDENCIAL",
+        "accion_legible": "Refuerzo de la red de distribución residencial",
+        "prioridad": 0.4127,
         "revision": false,
         "senales": [
           "ALUMBRADO_PUBLICO_ELEVADO"
         ],
         "membresias": {
-          "presion_grupos": 0.594,
+          "presion_grupos": 0.2582,
           "demanda_residencial": 0.7301,
           "baja_modernizacion": 0.0,
-          "dependencia": 0.99,
+          "dependencia": 0.4304,
           "residencial": 0.673,
           "alumbrado": 0.9587,
           "generacion_per_capita": 0.0
@@ -957,14 +974,14 @@
         "categoria": "MEDIA",
         "accion": "REFUERZO_RESIDENCIAL",
         "accion_legible": "Refuerzo de la red de distribución residencial",
-        "prioridad": 0.4569,
+        "prioridad": 0.4006,
         "revision": false,
         "senales": [],
         "membresias": {
-          "presion_grupos": 0.3414,
+          "presion_grupos": 0.1484,
           "demanda_residencial": 0.8922,
           "baja_modernizacion": 0.0,
-          "dependencia": 0.569,
+          "dependencia": 0.2474,
           "residencial": 1.0,
           "alumbrado": 0.4608,
           "generacion_per_capita": 0.0
@@ -974,19 +991,19 @@
       },
       {
         "provincia": "Guantánamo",
-        "categoria": "ALTA",
-        "accion": "REDUCCION_GRUPOS",
-        "accion_legible": "Reducir dependencia de grupos electrógenos con inversión prioritaria",
-        "prioridad": 0.5374,
+        "categoria": "MEDIA",
+        "accion": "REFUERZO_RESIDENCIAL",
+        "accion_legible": "Refuerzo de la red de distribución residencial",
+        "prioridad": 0.4233,
         "revision": false,
         "senales": [
           "ALUMBRADO_PUBLICO_ELEVADO"
         ],
         "membresias": {
-          "presion_grupos": 0.5406,
+          "presion_grupos": 0.235,
           "demanda_residencial": 0.7794,
           "baja_modernizacion": 0.0,
-          "dependencia": 0.901,
+          "dependencia": 0.3917,
           "residencial": 0.7243,
           "alumbrado": 1.0,
           "generacion_per_capita": 0.0
@@ -1006,27 +1023,44 @@
       },
       {
         "provincia": "Isla de la Juventud",
-        "categoria": "ALTA",
-        "accion": "REDUCCION_GRUPOS",
-        "accion_legible": "Reducir dependencia de grupos electrógenos con inversión prioritaria",
-        "prioridad": 0.5481,
+        "categoria": "CRITICA",
+        "accion": "MODERNIZACION_INTEGRAL",
+        "accion_legible": "Modernización integral de generación y red en el territorio",
+        "prioridad": 0.7364,
         "revision": false,
         "senales": [
           "ALUMBRADO_PUBLICO_ELEVADO"
         ],
         "membresias": {
-          "presion_grupos": 0.4,
+          "presion_grupos": 1.0,
           "demanda_residencial": 0.5974,
           "baja_modernizacion": 0.0,
-          "dependencia": 0.0,
+          "dependencia": 1.0,
           "residencial": 0.4967,
           "alumbrado": 1.0,
           "generacion_per_capita": 1.0
         },
         "reglas_disparadas": [
+          "RE01",
+          "RE02",
           "RE07"
         ],
         "traza": [
+          {
+            "regla": "RE01",
+            "descripcion": "Si el modelo anticipa alta presión eléctrica y la presión difusa es elevada, incluir el territorio en modernización integral.",
+            "efectos": [
+              "categoria=CRITICA",
+              "accion=MODERNIZACION_INTEGRAL"
+            ]
+          },
+          {
+            "regla": "RE02",
+            "descripcion": "Si la dependencia de grupos es alta y hay demanda residencial, reducir la generación de emergencia con inversión prioritaria.",
+            "efectos": [
+              "accion=REDUCCION_GRUPOS"
+            ]
+          },
           {
             "regla": "RE07",
             "descripcion": "Si el alumbrado público tiene peso elevado, marcar eficiencia y pérdidas.",
@@ -1038,395 +1072,414 @@
       }
     ],
     "prioridades": [
-      0.4275,
-      0.1473,
-      0.049,
-      0.2801,
-      0.0895,
-      0.5393,
-      0.4268,
-      0.6076,
-      0.4142,
-      0.571,
-      0.5428,
-      0.2342,
-      0.5242,
-      0.4569,
-      0.5374,
-      0.5481
+      0.5283,
+      0.2062,
+      0.0979,
+      0.1905,
+      0.1268,
+      0.5212,
+      0.615,
+      0.5525,
+      0.4037,
+      0.4732,
+      0.4403,
+      0.2079,
+      0.4127,
+      0.4006,
+      0.4233,
+      0.7364
     ],
     "importancias": {
-      "generacion_grupos_mwh_por_hab": 1.2554,
-      "consumo_residencial_gwh": 0.4421,
-      "consumo_total_gwh": 0.4252,
-      "pct_alumbrado_publico": 0.3354,
-      "pct_residencial": 0.3104,
-      "pct_estatal": 0.1641
+      "generacion_grupos_mwh_por_hab": 1.2669,
+      "consumo_total_gwh": 0.6189,
+      "pct_estatal": 0.3761,
+      "pct_alumbrado_publico": 0.3498
     }
   },
   "algoritmo_genetico": {
     "asignacion": {
-      "Pinar del Río": 700,
-      "Artemisa": 350,
-      "La Habana": 200,
-      "Mayabeque": 450,
-      "Matanzas": 300,
-      "Villa Clara": 800,
-      "Cienfuegos": 700,
-      "Sancti Spíritus": 850,
-      "Ciego de Ávila": 600,
-      "Camagüey": 900,
-      "Las Tunas": 800,
+      "Pinar del Río": 750,
+      "Artemisa": 400,
+      "La Habana": 250,
+      "Mayabeque": 400,
+      "Matanzas": 350,
+      "Villa Clara": 700,
+      "Cienfuegos": 900,
+      "Sancti Spíritus": 750,
+      "Ciego de Ávila": 650,
+      "Camagüey": 650,
+      "Las Tunas": 700,
       "Holguín": 400,
-      "Granma": 700,
-      "Santiago de Cuba": 750,
-      "Guantánamo": 750,
-      "Isla de la Juventud": 750
+      "Granma": 600,
+      "Santiago de Cuba": 650,
+      "Guantánamo": 650,
+      "Isla de la Juventud": 1200
     },
     "presupuesto": 10000,
     "presupuesto_usado": 10000,
-    "fitness": 5.524809,
-    "fitness_voraz": 5.503481,
+    "fitness": 5.407588,
+    "fitness_voraz": 5.389288,
     "asignacion_voraz": {
-      "Pinar del Río": 600,
+      "Pinar del Río": 650,
       "Artemisa": 600,
       "La Habana": 600,
       "Mayabeque": 600,
       "Matanzas": 600,
       "Villa Clara": 650,
-      "Cienfuegos": 600,
+      "Cienfuegos": 650,
       "Sancti Spíritus": 650,
       "Ciego de Ávila": 600,
       "Camagüey": 650,
       "Las Tunas": 650,
       "Holguín": 600,
-      "Granma": 650,
-      "Santiago de Cuba": 650,
+      "Granma": 600,
+      "Santiago de Cuba": 600,
       "Guantánamo": 650,
       "Isla de la Juventud": 650
     },
-    "mejora_porcentual": 0.39,
+    "fitness_voraz_marginal": 5.409069,
+    "asignacion_voraz_marginal": {
+      "Pinar del Río": 800,
+      "Artemisa": 400,
+      "La Habana": 300,
+      "Mayabeque": 400,
+      "Matanzas": 300,
+      "Villa Clara": 800,
+      "Cienfuegos": 900,
+      "Sancti Spíritus": 800,
+      "Ciego de Ávila": 650,
+      "Camagüey": 700,
+      "Las Tunas": 650,
+      "Holguín": 400,
+      "Granma": 650,
+      "Santiago de Cuba": 650,
+      "Guantánamo": 650,
+      "Isla de la Juventud": 950
+    },
+    "mejora_porcentual": 0.34,
+    "mejora_vs_voraz_marginal": -0.03,
     "cobertura": {
-      "Pinar del Río": 0.9984,
-      "Artemisa": 0.9959,
-      "La Habana": 0.9845,
-      "Mayabeque": 0.995,
-      "Matanzas": 0.996,
-      "Villa Clara": 0.9982,
-      "Cienfuegos": 0.9984,
-      "Sancti Spíritus": 0.998,
-      "Ciego de Ávila": 0.9965,
-      "Camagüey": 0.9989,
+      "Pinar del Río": 0.9976,
+      "Artemisa": 0.9958,
+      "La Habana": 0.9888,
+      "Mayabeque": 0.9966,
+      "Matanzas": 0.997,
+      "Villa Clara": 0.9966,
+      "Cienfuegos": 0.9985,
+      "Sancti Spíritus": 0.9971,
+      "Ciego de Ávila": 0.998,
+      "Camagüey": 0.9964,
       "Las Tunas": 0.9982,
-      "Holguín": 0.9943,
+      "Holguín": 0.9957,
       "Granma": 0.9965,
-      "Santiago de Cuba": 0.9987,
-      "Guantánamo": 0.9974,
-      "Isla de la Juventud": 0.9972
+      "Santiago de Cuba": 0.9981,
+      "Guantánamo": 0.9976,
+      "Isla de la Juventud": 0.9995
     },
     "historial": [
       {
         "generacion": 1,
-        "mejor_fitness": 5.499348,
-        "fitness_medio": 5.469472
+        "mejor_fitness": 5.38871,
+        "fitness_medio": 5.358823
       },
       {
         "generacion": 2,
-        "mejor_fitness": 5.508061,
-        "fitness_medio": 5.486935
+        "mejor_fitness": 5.393915,
+        "fitness_medio": 5.368591
       },
       {
         "generacion": 3,
-        "mejor_fitness": 5.508446,
-        "fitness_medio": 5.497313
+        "mejor_fitness": 5.395738,
+        "fitness_medio": 5.38159
       },
       {
         "generacion": 4,
-        "mejor_fitness": 5.51495,
-        "fitness_medio": 5.501789
+        "mejor_fitness": 5.395738,
+        "fitness_medio": 5.373441
       },
       {
         "generacion": 5,
-        "mejor_fitness": 5.515153,
-        "fitness_medio": 5.504337
+        "mejor_fitness": 5.397462,
+        "fitness_medio": 5.383712
       },
       {
         "generacion": 6,
-        "mejor_fitness": 5.516096,
-        "fitness_medio": 5.509689
+        "mejor_fitness": 5.401041,
+        "fitness_medio": 5.392379
       },
       {
         "generacion": 7,
-        "mejor_fitness": 5.517409,
-        "fitness_medio": 5.506626
+        "mejor_fitness": 5.401041,
+        "fitness_medio": 5.381745
       },
       {
         "generacion": 8,
-        "mejor_fitness": 5.517409,
-        "fitness_medio": 5.509108
+        "mejor_fitness": 5.401208,
+        "fitness_medio": 5.388318
       },
       {
         "generacion": 9,
-        "mejor_fitness": 5.517409,
-        "fitness_medio": 5.512814
+        "mejor_fitness": 5.402056,
+        "fitness_medio": 5.376569
       },
       {
         "generacion": 10,
-        "mejor_fitness": 5.518024,
-        "fitness_medio": 5.511561
+        "mejor_fitness": 5.403816,
+        "fitness_medio": 5.392636
       },
       {
         "generacion": 11,
-        "mejor_fitness": 5.518052,
-        "fitness_medio": 5.511935
+        "mejor_fitness": 5.403816,
+        "fitness_medio": 5.384693
       },
       {
         "generacion": 12,
-        "mejor_fitness": 5.518431,
-        "fitness_medio": 5.510878
+        "mejor_fitness": 5.403816,
+        "fitness_medio": 5.39788
       },
       {
         "generacion": 13,
-        "mejor_fitness": 5.519075,
-        "fitness_medio": 5.509666
+        "mejor_fitness": 5.403925,
+        "fitness_medio": 5.39394
       },
       {
         "generacion": 14,
-        "mejor_fitness": 5.519075,
-        "fitness_medio": 5.514307
+        "mejor_fitness": 5.403925,
+        "fitness_medio": 5.397672
       },
       {
         "generacion": 15,
-        "mejor_fitness": 5.520077,
-        "fitness_medio": 5.511329
+        "mejor_fitness": 5.404614,
+        "fitness_medio": 5.391524
       },
       {
         "generacion": 16,
-        "mejor_fitness": 5.520077,
-        "fitness_medio": 5.516087
+        "mejor_fitness": 5.404614,
+        "fitness_medio": 5.402193
       },
       {
         "generacion": 17,
-        "mejor_fitness": 5.521466,
-        "fitness_medio": 5.511272
+        "mejor_fitness": 5.404718,
+        "fitness_medio": 5.392254
       },
       {
         "generacion": 18,
-        "mejor_fitness": 5.521466,
-        "fitness_medio": 5.511826
+        "mejor_fitness": 5.405099,
+        "fitness_medio": 5.392497
       },
       {
         "generacion": 19,
-        "mejor_fitness": 5.521466,
-        "fitness_medio": 5.51065
+        "mejor_fitness": 5.405099,
+        "fitness_medio": 5.393559
       },
       {
         "generacion": 20,
-        "mejor_fitness": 5.521466,
-        "fitness_medio": 5.510048
+        "mejor_fitness": 5.405099,
+        "fitness_medio": 5.393398
       },
       {
         "generacion": 21,
-        "mejor_fitness": 5.521466,
-        "fitness_medio": 5.508031
+        "mejor_fitness": 5.405099,
+        "fitness_medio": 5.3878
       },
       {
         "generacion": 22,
-        "mejor_fitness": 5.522634,
-        "fitness_medio": 5.506234
+        "mejor_fitness": 5.405099,
+        "fitness_medio": 5.390711
       },
       {
         "generacion": 23,
-        "mejor_fitness": 5.522634,
-        "fitness_medio": 5.5138
+        "mejor_fitness": 5.405347,
+        "fitness_medio": 5.390613
       },
       {
         "generacion": 24,
-        "mejor_fitness": 5.522634,
-        "fitness_medio": 5.518168
+        "mejor_fitness": 5.405347,
+        "fitness_medio": 5.398786
       },
       {
         "generacion": 25,
-        "mejor_fitness": 5.522786,
-        "fitness_medio": 5.515483
+        "mejor_fitness": 5.405347,
+        "fitness_medio": 5.393131
       },
       {
         "generacion": 26,
-        "mejor_fitness": 5.522786,
-        "fitness_medio": 5.509075
+        "mejor_fitness": 5.40687,
+        "fitness_medio": 5.390109
       },
       {
         "generacion": 27,
-        "mejor_fitness": 5.522786,
-        "fitness_medio": 5.509736
+        "mejor_fitness": 5.40687,
+        "fitness_medio": 5.399339
       },
       {
         "generacion": 28,
-        "mejor_fitness": 5.522786,
-        "fitness_medio": 5.514039
+        "mejor_fitness": 5.406938,
+        "fitness_medio": 5.398699
       },
       {
         "generacion": 29,
-        "mejor_fitness": 5.523036,
-        "fitness_medio": 5.515954
+        "mejor_fitness": 5.406938,
+        "fitness_medio": 5.395243
       },
       {
         "generacion": 30,
-        "mejor_fitness": 5.523036,
-        "fitness_medio": 5.516791
+        "mejor_fitness": 5.406938,
+        "fitness_medio": 5.398227
       },
       {
         "generacion": 31,
-        "mejor_fitness": 5.523036,
-        "fitness_medio": 5.514084
+        "mejor_fitness": 5.406938,
+        "fitness_medio": 5.391443
       },
       {
         "generacion": 32,
-        "mejor_fitness": 5.523039,
-        "fitness_medio": 5.513589
+        "mejor_fitness": 5.406938,
+        "fitness_medio": 5.395148
       },
       {
         "generacion": 33,
-        "mejor_fitness": 5.523857,
-        "fitness_medio": 5.512387
+        "mejor_fitness": 5.407058,
+        "fitness_medio": 5.392467
       },
       {
         "generacion": 34,
-        "mejor_fitness": 5.523857,
-        "fitness_medio": 5.514771
+        "mejor_fitness": 5.407058,
+        "fitness_medio": 5.396406
       },
       {
         "generacion": 35,
-        "mejor_fitness": 5.523857,
-        "fitness_medio": 5.517998
+        "mejor_fitness": 5.40708,
+        "fitness_medio": 5.397747
       },
       {
         "generacion": 36,
-        "mejor_fitness": 5.523857,
-        "fitness_medio": 5.516687
+        "mejor_fitness": 5.40708,
+        "fitness_medio": 5.399092
       },
       {
         "generacion": 37,
-        "mejor_fitness": 5.523857,
-        "fitness_medio": 5.516429
+        "mejor_fitness": 5.40708,
+        "fitness_medio": 5.394548
       },
       {
         "generacion": 38,
-        "mejor_fitness": 5.523857,
-        "fitness_medio": 5.51556
+        "mejor_fitness": 5.40708,
+        "fitness_medio": 5.392361
       },
       {
         "generacion": 39,
-        "mejor_fitness": 5.523861,
-        "fitness_medio": 5.513381
+        "mejor_fitness": 5.40708,
+        "fitness_medio": 5.388638
       },
       {
         "generacion": 40,
-        "mejor_fitness": 5.523861,
-        "fitness_medio": 5.514803
+        "mejor_fitness": 5.40708,
+        "fitness_medio": 5.392987
       },
       {
         "generacion": 41,
-        "mejor_fitness": 5.523861,
-        "fitness_medio": 5.519087
+        "mejor_fitness": 5.40708,
+        "fitness_medio": 5.392239
       },
       {
         "generacion": 42,
-        "mejor_fitness": 5.523861,
-        "fitness_medio": 5.517521
+        "mejor_fitness": 5.40708,
+        "fitness_medio": 5.394453
       },
       {
         "generacion": 43,
-        "mejor_fitness": 5.523861,
-        "fitness_medio": 5.520959
+        "mejor_fitness": 5.40708,
+        "fitness_medio": 5.400551
       },
       {
         "generacion": 44,
-        "mejor_fitness": 5.523861,
-        "fitness_medio": 5.518878
+        "mejor_fitness": 5.40708,
+        "fitness_medio": 5.404318
       },
       {
         "generacion": 45,
-        "mejor_fitness": 5.524243,
-        "fitness_medio": 5.518735
+        "mejor_fitness": 5.407083,
+        "fitness_medio": 5.403089
       },
       {
         "generacion": 46,
-        "mejor_fitness": 5.524243,
-        "fitness_medio": 5.518479
+        "mejor_fitness": 5.407083,
+        "fitness_medio": 5.399874
       },
       {
         "generacion": 47,
-        "mejor_fitness": 5.524352,
-        "fitness_medio": 5.51871
+        "mejor_fitness": 5.407221,
+        "fitness_medio": 5.399822
       },
       {
         "generacion": 48,
-        "mejor_fitness": 5.524352,
-        "fitness_medio": 5.517966
+        "mejor_fitness": 5.407221,
+        "fitness_medio": 5.39939
       },
       {
         "generacion": 49,
-        "mejor_fitness": 5.524352,
-        "fitness_medio": 5.519346
+        "mejor_fitness": 5.407328,
+        "fitness_medio": 5.398543
       },
       {
         "generacion": 50,
-        "mejor_fitness": 5.524352,
-        "fitness_medio": 5.513984
+        "mejor_fitness": 5.407334,
+        "fitness_medio": 5.392125
       },
       {
         "generacion": 51,
-        "mejor_fitness": 5.524352,
-        "fitness_medio": 5.514377
+        "mejor_fitness": 5.407588,
+        "fitness_medio": 5.390864
       },
       {
         "generacion": 52,
-        "mejor_fitness": 5.524352,
-        "fitness_medio": 5.514286
+        "mejor_fitness": 5.407588,
+        "fitness_medio": 5.399977
       },
       {
         "generacion": 53,
-        "mejor_fitness": 5.524352,
-        "fitness_medio": 5.512639
+        "mejor_fitness": 5.407588,
+        "fitness_medio": 5.395999
       },
       {
         "generacion": 54,
-        "mejor_fitness": 5.524352,
-        "fitness_medio": 5.5102
+        "mejor_fitness": 5.407588,
+        "fitness_medio": 5.393963
       },
       {
         "generacion": 55,
-        "mejor_fitness": 5.524352,
-        "fitness_medio": 5.511462
+        "mejor_fitness": 5.407588,
+        "fitness_medio": 5.393889
       },
       {
         "generacion": 56,
-        "mejor_fitness": 5.524645,
-        "fitness_medio": 5.515779
+        "mejor_fitness": 5.407588,
+        "fitness_medio": 5.393781
       },
       {
         "generacion": 57,
-        "mejor_fitness": 5.524645,
-        "fitness_medio": 5.51735
+        "mejor_fitness": 5.407588,
+        "fitness_medio": 5.395233
       },
       {
         "generacion": 58,
-        "mejor_fitness": 5.524809,
-        "fitness_medio": 5.517269
+        "mejor_fitness": 5.407588,
+        "fitness_medio": 5.39846
       },
       {
         "generacion": 59,
-        "mejor_fitness": 5.524809,
-        "fitness_medio": 5.518085
+        "mejor_fitness": 5.407588,
+        "fitness_medio": 5.396027
       },
       {
         "generacion": 60,
-        "mejor_fitness": 5.524809,
-        "fitness_medio": 5.518944
+        "mejor_fitness": 5.407588,
+        "fitness_medio": 5.398978
       }
     ],
-    "n_evaluaciones": 1211,
+    "n_evaluaciones": 1208,
+    "n_evaluaciones_lineas_base": 2946,
     "parametros": {
       "tamano_poblacion": 24,
       "generaciones": 60,
@@ -1445,8 +1498,8 @@
     "consumo_total_gwh": 14650.0,
     "consumo_residencial_gwh": 9013.1,
     "generacion_grupos_2023_gwh": 2743.8,
-    "prioridad_media": 0.3997,
-    "n_criticidad_alta": 7
+    "prioridad_media": 0.396,
+    "n_criticidad_alta": 5
   },
   "figuras": {
     "arquitectura": "C:\\Users\\Papito\\Documents\\UCI\\Inteligencia Artificial (IA)\\Tarea Final\\TC_Grupo401_Acosta_ElectricidadCuba\\resultados\\figuras\\fig00_arquitectura.png",

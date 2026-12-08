@@ -55,14 +55,21 @@ primera, en GWh, y se ignora la segunda, en por ciento.
   normalizado combinó 60 % de dependencia de grupos electrógenos, 25 % de
   demanda residencial y 15 % de grupos fuel, y se dicotomizó por la mediana.
   **No es una variable oficial ni un dictamen de la Unión Eléctrica.**
-- Para evitar fuga directa, el Módulo 1 **no usa** las variables que construyen
-  la etiqueta: se entrena con consumos total y residencial, porcentajes
-  residencial, estatal y de alumbrado público, y generación con grupos por
-  habitante.
+- Para reducir la fuga directa, el Módulo 1 usa **cuatro variables**: consumo
+  total, porcentaje estatal, porcentaje de alumbrado público y generación con
+  grupos por habitante. Se excluyeron `consumo_residencial_gwh` y
+  `pct_residencial` porque su cociente reproduce exactamente el 25 % residencial
+  de la etiqueta. La ablación confirma que reincorporarlas no cambia las
+  métricas y que, sin generación per cápita, el F1 de prueba cae de `0.8000` a
+  `0.5000`: el proxy conserva circularidad y así se declara.
 - El Módulo 2 sí usa dependencia, composición de grupos y modernización para
   razonar la presión, por lo que su comparación con la etiqueta **no es una
   validación independiente**; se interpreta como coherencia del plan, no como
   precisión externa.
+- La "baja modernización" se calcula como la caída de potencia instalada 2023
+  frente a 2022 (`100 - Dinámica` de PTIG), no como la dinámica directa. La
+  dependencia usa una función de hombro monótona para no castigar con
+  pertenencia cero a los territorios más dependientes.
 - La hoja `PTIG` rotula la potencia como «Gigawatt», pero los valores nacionales
   (2 601,22 en 2022 y 2 480,40 en 2023) sugieren MW. El código usa
   `mw_instalados_2023` y declara la sospecha sin inventar cifras.
@@ -145,17 +152,24 @@ Valores leídos directamente de `resultados/metricas.json`:
   la matriz de confusión es `[[1, 1], [0, 2]]`. Es decir, ordena bien y acierta
   todos los territorios de clase alta, pero comete un falso positivo: la
   exactitud por sí sola oculta ese coste asimétrico.
-- Reglas + difuso sobre la prueba: F1 `0.5000`, exactitud `0.5000`, 1 de 4
-  decisiones modificadas respecto al modelo, sin revisiones. **No implica
-  superioridad estadística**, porque el sistema difuso observa variables que
-  construyen la etiqueta; se lee como coherencia del razonamiento, no como
-  validación externa.
-- Plan indicativo: 7 de 16 territorios en categoría CRITICA/ALTA; las cinco
-  prioridades más altas son Sancti Spíritus (`0.6076`), Camagüey (`0.5710`),
-  Isla de la Juventud (`0.5481`), Las Tunas (`0.5428`) y Villa Clara (`0.5393`).
-- Algoritmo genético: 10 000/10 000 unidades ejecutadas, fitness `5.5248`
-  frente a `5.5035` de la asignación voraz (+0.39 %) en 60 generaciones y
-  1 211 evaluaciones. La mejora es modesta y se reporta sin exageración.
+- Reglas + difuso sobre la prueba: F1 `0.6667`, exactitud `0.7500`, precisión
+  `1.0000`, recall `0.5000`, matriz `[[2, 0], [1, 1]]`; 2 de 4 decisiones
+  modificadas y ninguna revisión. **No implica superioridad estadística**,
+  porque el sistema difuso observa variables que construyen la etiqueta; se lee
+  como coherencia del razonamiento, no como validación externa.
+- Ablación de características: con las dos variables residenciales duplicadas,
+  las métricas no cambian (F1 prueba `0.8000`); sin generación per cápita, el
+  F1 LOO baja a `0.2500` y el F1 de prueba a `0.5000`. Es evidencia de la
+  circularidad del proxy, declarada como limitación.
+- Plan indicativo: 5 de 16 territorios en categoría CRITICA/ALTA; las cinco
+  prioridades más altas son Isla de la Juventud (`0.7364`, CRITICA), Cienfuegos
+  (`0.6150`, CRITICA), Sancti Spíritus (`0.5525`, ALTA), Pinar del Río
+  (`0.5283`, ALTA) y Villa Clara (`0.5212`, ALTA).
+- Algoritmo genético: 10 000/10 000 unidades ejecutadas, fitness `5.4076`
+  frente a `5.3893` de la voraz round-robin (+0.34 %) y `5.4091` de la voraz
+  por ganancia marginal (-0.03 %), en 60 generaciones y 1 208 evaluaciones.
+  Se reportan ambas líneas base: el AG no garantiza el óptimo y su aporte es la
+  exploración del espacio bajo restricciones.
 
 ---
 

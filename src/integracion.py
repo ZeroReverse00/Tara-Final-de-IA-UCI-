@@ -8,7 +8,8 @@ Flujo:
 
 El conjunto de prueba no interviene en la selección de modelo ni en la
 planificación genética; esta última usa el modelo reajustado con los 16
-territorios para obtener las prioridades del plan indicativo.
+territorios para obtener las prioridades del plan indicativo. Ese plan es
+descriptivo: no es una evaluación independiente del sistema.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ import json
 import time
 
 import numpy as np
+import pandas as pd
 
 from . import datos, visualizacion
 from .algoritmo_genetico import AlgoritmoGeneticoInversion
@@ -44,6 +46,29 @@ from .sistema_experto import (
     aplicar_reglas,
     evaluar_sistema_experto,
 )
+
+
+def _evaluar_variante_ablacion(
+    tabla: pd.DataFrame, y: pd.Series, columnas: list[str]
+) -> dict:
+    """Repite la comparación LOO y la prueba para un subconjunto de variables."""
+    X_variante = tabla[columnas]
+    X_train, X_test, y_train, y_test = datos.separar_train_test(X_variante, y)
+    comparacion = comparar_modelos(X_train, y_train)
+    mejor = comparacion["mejor_por_f1"]
+    evaluacion = evaluar_modelo(
+        ajustar_modelo(X_train, y_train, mejor), X_test, y_test
+    )
+    return {
+        "n_caracteristicas": len(columnas),
+        "variables": list(columnas),
+        "loo_mejor_modelo": mejor,
+        "loo_f1": comparacion["por_modelo"][mejor]["f1"]["media"],
+        "test_f1": evaluacion["f1"],
+        "test_accuracy": evaluacion["accuracy"],
+        "test_recall": evaluacion["recall"],
+        "test_roc_auc": evaluacion["roc_auc"],
+    }
 
 
 def ejecutar_sistema(verbose: bool = True) -> dict:
@@ -80,6 +105,38 @@ def ejecutar_sistema(verbose: bool = True) -> dict:
     evaluacion_test = evaluar_modelo(modelo_entrenado, X_test, y_test)
     probabilidades_test = evaluacion_test["probabilidades"]
     predicciones_test = evaluacion_test["predicciones"]
+
+    # Ablación: documenta cuánto depende el proxy de sus indicadores de origen.
+    avisar("Ablación de características para medir la dependencia del proxy...")
+    variantes_ablacion = {
+        "con_duplicados_residenciales": list(nombres)
+        + ["consumo_residencial_gwh", "pct_residencial"],
+        "sin_generacion_per_capita": [
+            c for c in nombres if c != "generacion_grupos_mwh_por_hab"
+        ],
+    }
+    ablacion = {
+        "nota": (
+            "Variantes entrenadas con la misma partición y semilla. "
+            "'con_duplicados_residenciales' reincorpora las dos variables que "
+            "reproducen el 25 % residencial de la etiqueta; "
+            "'sin_generacion_per_capita' retira la variable asociada al 60 % de "
+            "la etiqueta. Sirve para declarar la circularidad del proxy, no "
+            "para elegir modelo."
+        ),
+        "final": {
+            "n_caracteristicas": len(nombres),
+            "variables": list(nombres),
+            "loo_mejor_modelo": mejor_modelo,
+            "loo_f1": comparacion["por_modelo"][mejor_modelo]["f1"]["media"],
+            "test_f1": evaluacion_test["f1"],
+            "test_accuracy": evaluacion_test["accuracy"],
+        },
+        "variantes": {
+            nombre: _evaluar_variante_ablacion(tabla, y, columnas)
+            for nombre, columnas in variantes_ablacion.items()
+        },
+    }
 
     # ------------------------------------------------------------------
     # 3. Módulo 2: reglas de producción + lógica difusa
@@ -142,6 +199,7 @@ def ejecutar_sistema(verbose: bool = True) -> dict:
             "tiempo_ejecucion_seg": round(time.time() - inicio, 2),
         },
         "descripcion_dataset": descripcion,
+        "ablacion_caracteristicas": ablacion,
         "comparacion_modelos": comparacion,
         "curvas_roc": curvas_roc,
         "mejor_modelo": mejor_modelo,

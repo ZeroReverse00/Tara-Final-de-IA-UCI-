@@ -47,6 +47,10 @@ EXP = R["sistema_experto_test"]
 PLAN = R["planificacion"]
 AG = R["algoritmo_genetico"]
 RESUMEN = R["resumen_cubano"]
+ABL = R.get("ablacion_caracteristicas", {})
+VARIANTES_ABL = ABL.get("variantes", {})
+ABL_DUP = VARIANTES_ABL.get("con_duplicados_residenciales", {})
+ABL_GEN = VARIANTES_ABL.get("sin_generacion_per_capita", {})
 
 # ---------------------------------------------------------------------------
 # Estilos
@@ -228,7 +232,7 @@ historia.append(P("Autor: Ernesto Acosta Newhall, 401", PORTADA_NORMAL))
 historia.append(Spacer(1, 0.30 * cm))
 historia.append(P("Curso: 2026-2027", PORTADA_NORMAL))
 historia.append(Spacer(1, 0.85 * cm))
-historia.append(P("La Habana, 30 de noviembre de 2026", PORTADA_PIE))
+historia.append(P("La Habana, 9 de diciembre de 2026", PORTADA_PIE))
 historia.append(P("«Año del Centenario del Comandante en Jefe Fidel Castro Ruz»", PORTADA_PIE))
 historia.append(Spacer(1, 0.25 * cm))
 historia.append(P(
@@ -249,13 +253,15 @@ historia.append(P(
     "compara regresión logística, Random Forest y SVM con validación "
     "<i>Leave-One-Out</i> para anticipar una etiqueta proxy de alta presión "
     "eléctrica, construida con la generación de grupos electrógenos respecto al "
-    "consumo, la demanda residencial y la composición de esos grupos, pero "
-    "excluida de las variables de entrada del modelo para evitar fuga directa. "
+    "consumo, la demanda residencial y la composición de esos grupos. De sus "
+    "entradas se excluyeron las dos variables que reproducen de forma exacta el "
+    "componente residencial, y la ablación declara la circularidad restante. "
     "El Módulo 2 combina siete reglas de producción con funciones de pertenencia "
     "difusas para convertir la probabilidad en una categoría, una acción y una "
     "traza auditable. El Módulo 3 aplica un algoritmo genético que reparte un "
-    "presupuesto limitado entre territorios y supera ligeramente a una "
-    "asignación voraz. El mejor clasificador por F1 medio fue "
+    "presupuesto limitado: supera a una voraz round-robin, aunque una voraz por "
+    "ganancia marginal resulta ligeramente mejor, lo que se informa sin "
+    "exageración. El mejor clasificador por F1 medio fue "
     f"{MEJOR} ({fmt(CV[MEJOR]['f1']['media'])}). En el conjunto de prueba de 4 "
     f"territorios, el modelo obtuvo F1 = {fmt(ML['f1'])} y ROC-AUC = "
     f"{fmt(ML['roc_auc'])}, mientras que el sistema integrado obtuvo F1 = "
@@ -339,8 +345,8 @@ historia.append(P(
 ))
 historia.append(P(
     f"El dataset resultante tiene {DESC['n_territorios']} filas y "
-    f"{DESC['n_caracteristicas']} columnas, de las cuales "
-    f"{DESC['n_caracteristicas'] - 1} son indicadores y una es la etiqueta. "
+    f"{DESC['n_columnas_csv']} columnas. El Módulo 1 usa "
+    f"{DESC['n_caracteristicas']} variables de entrada y una etiqueta binaria. "
     f"El consumo facturado agregado por los 16 territorios es "
     f"{RESUMEN['consumo_total_gwh']:,.1f} GWh, la generación con grupos "
     f"electrógenos es {RESUMEN['generacion_grupos_2023_gwh']:,.1f} GWh y el "
@@ -360,13 +366,19 @@ historia.append(P(
     "trata de un proxy didáctico, no de una medición oficial.</b>"
 ))
 historia.append(P(
-    "Para que el clasificador no aprenda la respuesta de forma trivial, sus seis "
-    "entradas son: consumo total, consumo residencial, porcentaje residencial, "
-    "porcentaje estatal, porcentaje de alumbrado público y generación con grupos "
-    "por habitante. Las variables que generan la etiqueta se reservan para el "
-    "Módulo 2, donde son pertinentes como descriptores de la presión. Esta "
-    "separación se documenta para que la evaluación del Módulo 1 no se confunda "
-    "con la del sistema completo."
+    "Para reducir la fuga de información, el clasificador usa cuatro entradas: "
+    "consumo total, porcentaje estatal, porcentaje de alumbrado público y "
+    "generación con grupos por habitante. Se excluyeron "
+    "<font face='Courier'>consumo_residencial_gwh</font> y "
+    "<font face='Courier'>pct_residencial</font> porque su cociente reproduce "
+    "exactamente el 25 % residencial del índice y son redundantes entre sí; la "
+    "ablación confirma que reincorporarlas deja las métricas iguales "
+    f"(F1 LOO {fmt(ABL_DUP.get('loo_f1'))}, F1 prueba "
+    f"{fmt(ABL_DUP.get('test_f1'))}). También se declara una circularidad "
+    "residual: la generación per cápita está ligada al 60 % de la etiqueta y, al "
+    f"retirarla, el F1 de prueba cae a {fmt(ABL_GEN.get('test_f1'))} y el F1 LOO "
+    f"a {fmt(ABL_GEN.get('loo_f1'))}. El Módulo 1 se interpreta, por tanto, como "
+    "un detector del proxy, no como un predictor causal independiente."
 ))
 historia.append(P(
     "La hoja PTIG rotula la columna de potencia instalada como «Gigawatt», pero "
@@ -392,8 +404,9 @@ historia.append(P(
     "indicadores eléctricos, calcula grados difusos y aplica reglas hasta obtener "
     "una prioridad y una acción legible. El Módulo 3 usa esas prioridades como "
     "entrada de la función de aptitud y propone el reparto presupuestario. El "
-    "conjunto de prueba queda separado de la selección de modelo y de la "
-    "planificación."
+    "conjunto de prueba no interviene en la selección de modelo ni en la "
+    "planificación. El plan se calcula con el modelo reajustado sobre los 16 "
+    "territorios, por lo que es descriptivo y no una evaluación independiente."
 ))
 historia.append(figura("arquitectura", 15.8))
 historia.append(P("Figura 2. Arquitectura del sistema de priorización de inversiones eléctricas.", PIECELL))
@@ -440,7 +453,10 @@ historia.append(P(
         f"{nombre} ({valor})"
         for nombre, valor in list(PLAN["importancias"].items())[:3]
     )
-    + ". Si dos modelos empatan, se conserva el primero en el orden de comparación "
+    + ". La generación per cápita domina el modelo, lo que confirma la "
+    "advertencia sobre la circularidad del proxy: el clasificador aprende sobre "
+    "todo la señal más próxima a la etiqueta. Si dos modelos empatan, se "
+    "conserva el primero en el orden de comparación "
     "para que la selección sea determinista."
 ))
 historia.append(figura("roc", 12.4))
@@ -464,18 +480,24 @@ historia.append(P("Módulo 2: reglas de producción e incertidumbre difusa", H1)
 historia.append(P(
     "Los conceptos «dependencia alta de grupos electrógenos», «demanda "
     "residencial elevada» y «baja modernización» no son binarios. Se "
-    "implementaron funciones trapezoidales y triangulares que devuelven un "
-    "grado de pertenencia, y se combinaron en tres magnitudes: "
+    "implementaron funciones trapezoidales, triangulares y de hombro que "
+    "devuelven un grado de pertenencia, y se combinaron en tres magnitudes: "
     "<i>presion_grupos</i> (dependencia y generación per cápita), "
     "<i>demanda_residencial</i> (participación residencial y alumbrado público) "
-    "y <i>baja_modernizacion</i> (dinámica de la potencia instalada). El motor "
-    "de encadenamiento hacia adelante dispara las reglas por prioridad y deja "
-    "constancia de cada una en una traza."
+    "y <i>baja_modernizacion</i> (caída de la potencia instalada). La "
+    "dependencia usa un hombro monótono que crece de 0.12 a 0.35 y se satura: "
+    "así los territorios más dependientes no quedan castigados con pertenencia "
+    "cero, como ocurría con el trapecio anterior. La baja modernización se "
+    "calcula como 100 menos la «Dinámica» de PTIG, es decir, la caída de "
+    "potencia de 2023 frente a 2022 en puntos porcentuales. El motor de "
+    "encadenamiento hacia adelante dispara las reglas por prioridad, deja "
+    "constancia de cada una en una traza y permite que una regla escale la "
+    "categoría, nunca que la degrade."
 ))
 reglas_resumen = [
     ("RE01", "100", "Probabilidad ML ≥ 0.75 y presión ≥ 0.65 → modernización integral"),
     ("RE02", "90", "Presión ≥ 0.60 y demanda ≥ 0.45 → reducir dependencia de grupos"),
-    ("RE03", "88", "Baja modernización ≥ 0.60 y presión ≥ 0.40 → inversión compensatoria"),
+    ("RE03", "88", "Baja modernización (caída de potencia) ≥ 0.60 y presión ≥ 0.40 → inversión compensatoria para reducir grupos"),
     ("RE04", "70", "Demanda media (0.30–0.50) y presión < 0.60 → reforzar red residencial"),
     ("RE05", "60", "Probabilidad < 0.30 y presión < 0.30 → monitoreo de la red"),
     ("RE06", "95", "Modelo alto pero presión difusa baja → verificación en campo"),
@@ -492,13 +514,16 @@ historia.append(P("Figura 4. Ejemplos de funciones de pertenencia difusa del Mó
 historia.append(P("Política de seguridad y trazabilidad", H2))
 historia.append(P(
     "La prioridad final combina 70 % del núcleo difuso y 30 % de la probabilidad "
-    "del modelo, y se clasifica en CRITICA, ALTA, MEDIA o BAJA. Una regla de "
-    "baja prioridad no puede degradar una categoría ya asignada por una de mayor "
-    "prioridad. La regla RE06 actúa como mecanismo de seguridad: si el modelo y "
-    "el conocimiento difuso se contradicen, el territorio se envía a "
-    "<i>verificación en campo</i> en lugar de aceptar silenciosamente la "
-    "predicción. Cada decisión conserva las reglas disparadas, lo que permite "
-    "explicar el plan ante un decisor."
+    "del modelo. La categoría se obtiene del puntaje cuando ninguna regla se "
+    "activa, y una regla solo puede escalarla, nunca degradarla. Categoría y "
+    "prioridad responden a preguntas distintas: la primera expresa severidad "
+    "cualitativa —incluidas reglas específicas, como el refuerzo residencial— y "
+    "la segunda ordena el reparto presupuestario, por lo que pueden no coincidir. "
+    "La regla RE06 actúa como mecanismo de "
+    "seguridad: si el modelo y el conocimiento difuso se contradicen, el "
+    "territorio se envía a <i>verificación en campo</i> en lugar de aceptar "
+    "silenciosamente la predicción. Cada decisión conserva las reglas disparadas, "
+    "lo que permite explicar el plan ante un decisor."
 ))
 historia.append(P("Resultados del módulo sobre la prueba", H2))
 historia.append(P(
@@ -547,22 +572,24 @@ historia.append(P("Figura 6. Convergencia del mejor fitness y del fitness medio.
 historia.append(P(
     f"El mejor individuo ejecutó {AG['presupuesto_usado']:,} de "
     f"{AG['presupuesto']:,} unidades, con fitness {fmt(AG['fitness'])} frente a "
-    f"{fmt(AG['fitness_voraz'])} de la línea de base voraz, una mejora del "
-    f"{AG['mejora_porcentual']:+.2f} %. La ganancia es modesta y se informa sin "
-    "exageración: en este problema la forma de la función de cobertura hace que "
-    "la asignación voraz ya sea razonable. Aun así, el AG ofrece una búsqueda "
-    "generalizable si cambian los ponderadores, el presupuesto o el número de "
-    "territorios."
+    f"{fmt(AG['fitness_voraz'])} de la voraz round-robin "
+    f"({AG['mejora_porcentual']:+.2f} %). Frente a una voraz por ganancia "
+    f"marginal, el AG queda en {AG['mejora_vs_voraz_marginal']:+.2f} %. Se "
+    "reportan ambas líneas base para no exagerar: en este problema casi "
+    "separable y cóncavo, una heurística marginal es muy competitiva y el AG no "
+    "garantiza el óptimo. Su aporte es explorar el espacio y respetar "
+    "restricciones cuando cambian los ponderadores, el presupuesto o el número "
+    "de territorios."
 ))
 historia.append(figura("asignacion", 15.2))
-historia.append(P("Figura 7. Reparto del presupuesto: algoritmo genético frente a asignación voraz.", PIECELL))
+historia.append(P("Figura 7. Reparto del presupuesto: algoritmo genético frente a las dos variantes voraces.", PIECELL))
 
 # ===========================================================================
 # 7. RESULTADOS INTEGRADOS Y REFLEXIÓN
 # ===========================================================================
 historia.append(P("Integración, resultados y reflexión", H1))
 historia.append(P(
-    "La tabla 4 reúne las tres configuraciones evaluadas en el conjunto de "
+    "La tabla 4 reúne las dos configuraciones evaluadas en el conjunto de "
     "prueba. El acoplamiento es real: la probabilidad del Módulo 1 alimenta las "
     "reglas, y la prioridad resultante alimenta la función de aptitud del Módulo "
     "3 para todo el universo de territorios."
@@ -574,7 +601,7 @@ historia.append(tabla([
 ], [6.2, 2.5, 2.6, 2.6, 2.5]))
 historia.append(P(
     "Tabla 4. Comparación en el conjunto de prueba. Véase la salvedad sobre la "
-    "etiqueta proxy en la sección 5.2.", PIECELL
+    "etiqueta proxy en la sección «¿Por qué no basta la exactitud?».", PIECELL
 ))
 
 historia.append(P("Plan indicativo de inversión eléctrica", H2))
@@ -590,7 +617,8 @@ historia.append(tabla([
     *[
         [
             d["provincia"], fmt(d["prioridad"]), d["categoria"],
-            d["accion_legible"], ", ".join(d["reglas_disparadas"]),
+            d["accion_legible"],
+            ", ".join(d["reglas_disparadas"]) or "—",
         ]
         for d in sorted(PLAN["decisiones"], key=lambda x: -x["prioridad"])[:5]
     ],
@@ -663,10 +691,13 @@ historia.append(P(
     "coherente: datos oficiales de ONEI, clasificación con validación "
     "<i>Leave-One-Out</i>, decisión difusa con traza y optimización genética de "
     "un presupuesto limitado. El experimento muestra con honestidad sus "
-    "limites: el mejor modelo por F1 medio obtuvo "
+    "límites: el mejor modelo por F1 medio obtuvo "
     f"{fmt(CV[MEJOR]['f1']['media'])} en validación, el sistema integrado "
-    f"alcanzó F1 = {fmt(EXP['f1'])} en prueba y el AG solo mejoró "
-    f"{AG['mejora_porcentual']:+.2f} % respecto a la línea de base voraz. "
+    f"alcanzó F1 = {fmt(EXP['f1'])} en prueba, el AG mejoró "
+    f"{AG['mejora_porcentual']:+.2f} % frente a la voraz round-robin y quedó "
+    f"{AG['mejora_vs_voraz_marginal']:+.2f} % frente a la marginal. La ablación "
+    "mostró que el proxy conserva circularidad: sin generación per cápita, el "
+    f"F1 de prueba baja a {fmt(ABL_GEN.get('test_f1'))}. "
     "Esos resultados no son una debilidad oculta: son la evidencia que justifica "
     "no delegar la decisión en una sola métrica."
 ))

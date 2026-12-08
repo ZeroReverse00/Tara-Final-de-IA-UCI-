@@ -200,11 +200,25 @@ def grafico_asignacion(resultados: dict) -> str:
     provincias = list(ag["asignacion"].keys())
     genetico = [ag["asignacion"][p] for p in provincias]
     voraz = [ag["asignacion_voraz"][p] for p in provincias]
+    marginal = [
+        ag.get("asignacion_voraz_marginal", ag["asignacion_voraz"])[p]
+        for p in provincias
+    ]
     pos = np.arange(len(provincias))
-    ancho = 0.38
-    fig, ax = plt.subplots(figsize=(11.4, 4.8))
-    ax.bar(pos - ancho / 2, genetico, ancho, label="Algoritmo genético", color=COLORES[0])
-    ax.bar(pos + ancho / 2, voraz, ancho, label="Asignación voraz", color=COLORES[2], alpha=0.75)
+    ancho = 0.27
+    fig, ax = plt.subplots(figsize=(11.8, 4.8))
+    ax.bar(pos - ancho, genetico, ancho, label="Algoritmo genético", color=COLORES[0])
+    ax.bar(
+        pos, voraz, ancho, label="Voraz round-robin", color=COLORES[2], alpha=0.75
+    )
+    ax.bar(
+        pos + ancho,
+        marginal,
+        ancho,
+        label="Voraz marginal",
+        color=COLORES[3],
+        alpha=0.75,
+    )
     ax.set_xticks(pos)
     ax.set_xticklabels(provincias, rotation=45, ha="right", fontsize=8)
     ax.set_ylabel("Unidades convencionales de inversión")
@@ -218,29 +232,58 @@ def grafico_membresias() -> str:
     from .config import UMBRALES
 
     u = UMBRALES
+
+    def hombro(v, a, b):
+        if v <= a:
+            return 0.0
+        if v >= b:
+            return 1.0
+        return (v - a) / (b - a)
+
+    def trapecio(v, a, b, c, d):
+        if v <= a or v >= d:
+            return 0.0
+        if v < b:
+            return (v - a) / (b - a)
+        if v <= c:
+            return 1.0
+        return (d - v) / (d - c)
+
     x = np.linspace(0, 0.6, 300)
     y_dependencia = np.array(
-        [
-            max(0.0, min((v - u["dependencia_baja"]) / (u["dependencia_media"] - u["dependencia_baja"]),
-                         (u["dependencia_muy_alta"] - v) / (u["dependencia_muy_alta"] - u["dependencia_alta"]), 1.0))
-            for v in x
-        ]
+        [hombro(v, u["dependencia_baja"], u["dependencia_alta"]) for v in x]
     )
     xb = np.linspace(0, 0.9, 300)
     y_residencial = np.array(
         [
-            max(0.0, min((v - u["residencial_baja"]) / (u["residencial_media"] - u["residencial_baja"]),
-                         (u["residencial_alta"] * 1.2 - v) / (u["residencial_alta"] * 1.2 - u["residencial_alta"]), 1.0))
+            trapecio(
+                v,
+                u["residencial_baja"],
+                u["residencial_media"],
+                u["residencial_alta"],
+                u["residencial_alta"] * 1.2,
+            )
             for v in xb
         ]
     )
-    fig, ejes = plt.subplots(1, 2, figsize=(10.4, 4.2))
+    xc = np.linspace(0, 30, 300)
+    y_modernizacion = np.array(
+        [
+            hombro(v, u["modernizacion_caida_baja"], u["modernizacion_caida_alta"])
+            for v in xc
+        ]
+    )
+
+    fig, ejes = plt.subplots(1, 3, figsize=(13.2, 4.2))
     ejes[0].plot(x, y_dependencia, color=COLORES[0], lw=2)
-    ejes[0].set_title("Difuso: dependencia de grupos electrógenos")
+    ejes[0].set_title("Dependencia de grupos")
     ejes[0].set_xlabel("Generación de grupos / consumo")
     ejes[1].plot(xb, y_residencial, color=COLORES[1], lw=2)
-    ejes[1].set_title("Difuso: demanda residencial")
+    ejes[1].set_title("Demanda residencial")
     ejes[1].set_xlabel("Participación residencial en el consumo")
+    ejes[2].plot(xc, y_modernizacion, color=COLORES[3], lw=2)
+    ejes[2].set_title("Baja modernización")
+    ejes[2].set_xlabel("Caída de potencia 2023 vs 2022 (puntos porcentuales)")
     for ax in ejes:
         ax.set_ylabel("Grado de pertenencia")
         ax.set_ylim(0, 1.05)
@@ -310,6 +353,9 @@ def guardar_tablas(resultados: dict) -> list[str]:
                 "prioridad": prioridades.set_index("provincia").loc[p, "prioridad"],
                 "asignacion_genetica": ag["asignacion"][p],
                 "asignacion_voraz": ag["asignacion_voraz"][p],
+                "asignacion_voraz_marginal": ag.get(
+                    "asignacion_voraz_marginal", {}
+                ).get(p),
                 "cobertura": ag["cobertura"][p],
             }
             for p in ag["asignacion"]

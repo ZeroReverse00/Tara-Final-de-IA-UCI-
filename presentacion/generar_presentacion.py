@@ -188,7 +188,7 @@ texto(s, 1.35, 4.2, 10.5, 1.0,
       "Universidad de Ciencias Informáticas (UCI) · La Habana, Cuba",
       tam=16, color=BLANCO)
 texto(s, 1.35, 6.2, 10.6, 0.4,
-      "Defensa del Trabajo de Curso extra · 30 de noviembre de 2026",
+      "Defensa del Trabajo de Curso extra · 9 de diciembre de 2026",
       tam=13, color=AZUL_CLARO)
 notas(s, "0:30. Presentarse y situar el problema: hay recursos limitados y "
          "16 territorios con presiones distintas. Aclarar desde el inicio que "
@@ -204,7 +204,7 @@ tabla(s, [
     ["1. Problema y datos", "3:15", "Electricidad en Cuba, ONEI, etiqueta proxy"],
     ["2. Arquitectura y ML", "3:35", "Flujo integrado, modelos, AUC frente a F1"],
     ["3. Reglas difusas", "2:00", "RE01-RE07, traza y decisión por territorio"],
-    ["4. Optimización", "2:15", "AG de presupuesto frente a asignación voraz"],
+    ["4. Optimización", "2:15", "AG de presupuesto frente a dos líneas base voraces"],
     ["5. Integración y reflexión", "2:25", "Plan indicativo, exactitud insuficiente, ética"],
 ], 0.8, 1.5, 11.7, 3.6, [3.0, 1.7, 7.0], tam=14)
 texto(s, 0.9, 5.4, 11.5, 0.8,
@@ -278,16 +278,18 @@ viñetas(s, 1.1, 2.2, 5.1, 3.9, [
     "No representa un dictamen de la Unión Eléctrica.",
 ], tam=14, color=ROJO)
 rect(s, 6.8, 1.45, 5.7, 4.9, RGBColor(240, 253, 244))
-texto(s, 7.1, 1.7, 5.1, 0.4, "Cómo se evitó la fuga", tam=19, negrita=True, color=VERDE)
+texto(s, 7.1, 1.7, 5.1, 0.4, "Cómo se redujo la fuga", tam=19, negrita=True, color=VERDE)
 viñetas(s, 7.1, 2.2, 5.1, 3.9, [
-    "El ML usa consumo total y residencial, estructura del consumo y generación per cápita.",
-    "También porcentajes estatal, residencial y de alumbrado público.",
-    "Las variables que construyen la etiqueta NO entran al modelo.",
-    "Sí se usan en el Módulo 2 para razonar la presión.",
-], tam=13.5)
-notas(s, "0:45. Ser muy claro: la etiqueta no es oficial. La distinción entre "
-         "las variables del modelo y las del experto es clave para interpretar "
-         "después la comparación de métricas.")
+    "El ML usa 4 variables: consumo total, % estatal, % alumbrado y generación per cápita.",
+    "Se excluyeron consumo y % residencial: reproducían exactamente el 25 % de la etiqueta.",
+    "Sin generación per cápita el F1 de prueba cae a 0.50: la circularidad residual se declara.",
+    "El Módulo 2 sí usa todos los indicadores para razonar la presión.",
+], tam=13)
+notas(s, "0:45. Ser muy claro: la etiqueta no es oficial. Se quitaron las dos "
+         "variables que duplicaban el componente residencial y se midió la "
+         "ablación: sin generación per cápita el F1 baja de 0.80 a 0.50. Eso "
+         "demuestra que el proxy es circular por diseño; el modelo detecta el "
+         "proxy, no una variable independiente.")
 
 # ---------------------------------------------------------------------------
 # 6. ARQUITECTURA
@@ -295,8 +297,8 @@ notas(s, "0:45. Ser muy claro: la etiqueta no es oficial. La distinción entre "
 s = diapositiva("4. Arquitectura integrada", 6)
 imagen(s, "arquitectura", 0.8, 1.35, 11.7, 5.0)
 texto(s, 1.0, 6.45, 11.3, 0.4,
-      "12 territorios para entrenar / 4 para probar; la prueba no interviene en la planificación.",
-      tam=13.5, color=GRIS, alineacion=PP_ALIGN.CENTER)
+      "12 territorios para entrenar / 4 para probar; el plan usa los 16 y es descriptivo, no una validación independiente.",
+      tam=12.5, color=GRIS, alineacion=PP_ALIGN.CENTER)
 notas(s, "1:00. Seguir las flechas de la figura: ONEI → ML → reglas → AG → plan. "
          "El modelo reajustado con los 16 territorios solo genera prioridades "
          "para el plan indicativo.")
@@ -410,15 +412,20 @@ tabla(s, [
     ["Paso / mín. / máx.", "50 / 1 / 30",
      "Evaluaciones", str(AG["n_evaluaciones"])],
 ], 0.75, 1.45, 6.2, 2.9, [2.2, 1.4, 2.2, 1.4], tam=12)
-texto(s, 0.85, 4.55, 6.0, 1.5,
+texto(s, 0.85, 4.55, 6.0, 1.8,
       f"Fitness AG: {fmt(AG['fitness'])}\n"
-      f"Fitness voraz: {fmt(AG['fitness_voraz'])}\n"
-      f"Mejora: {AG['mejora_porcentual']:+.2f} %",
-      tam=16, negrita=True, color=AZUL)
+      f"Voraz round-robin: {fmt(AG['fitness_voraz'])}\n"
+      f"Voraz marginal: {fmt(AG['fitness_voraz_marginal'])}\n"
+      f"AG vs round-robin: {AG['mejora_porcentual']:+.2f} %\n"
+      f"AG vs marginal: {AG['mejora_vs_voraz_marginal']:+.2f} %",
+      tam=14, negrita=True, color=AZUL)
 imagen(s, "convergencia", 7.1, 1.5, 5.4, 4.7)
 notas(s, "1:15. Explicar la reparación de restricciones: mínimo por territorio, "
          "máximo y presupuesto exacto. La curva muestra convergencia estable. "
-         "La mejora es modesta y se informa sin exagerar.")
+         "Se reportan dos líneas base: el AG gana a la voraz round-robin pero "
+         f"queda {abs(AG['mejora_vs_voraz_marginal']):.2f} % por debajo de la "
+         "voraz marginal. Es honesto: el AG no garantiza el óptimo; aporta "
+         "exploración y manejo de restricciones.")
 
 # ---------------------------------------------------------------------------
 # 12. MÓDULO 3 - REPARTO
@@ -429,7 +436,7 @@ texto(s, 0.9, 6.05, 11.5, 0.5,
       f"{AG['presupuesto_usado']:,}/{AG['presupuesto']:,} unidades ejecutadas · "
       "la prioridad difusa y la demanda residencial ponderan la cobertura.",
       tam=15, negrita=True, color=VERDE, alineacion=PP_ALIGN.CENTER)
-notas(s, "1:00. Comparar las dos barras. El voraz ya es razonable; el AG "
+notas(s, "1:00. Comparar las tres barras. El voraz ya es razonable; el AG "
          "permite cambiar ponderadores y restricciones sin reescribir el modelo. "
          "Las unidades son convencionales, no pesos cubanos.")
 
@@ -486,7 +493,7 @@ texto(s, 7.1, 1.7, 5.1, 0.4, "Lo logrado", tam=19, negrita=True, color=VERDE)
 viñetas(s, 7.1, 2.2, 5.1, 3.9, [
     "Tres módulos integrados y reproducibles.",
     f"{RESUMEN['n_criticidad_alta']}/16 territorios priorizados para inversión.",
-    f"AG: {AG['mejora_porcentual']:+.2f} % frente a línea de base voraz.",
+    f"AG {AG['mejora_porcentual']:+.2f} % vs voraz simple; {AG['mejora_vs_voraz_marginal']:+.2f} % vs marginal.",
     "Código, informe, figuras y tablas con resultados reales.",
 ], tam=14.5)
 texto(s, 0.9, 6.45, 11.5, 0.4,
